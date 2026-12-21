@@ -1,0 +1,3008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4E7262" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Journal" />
+  <title>Habits & Journal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #F9F7F2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F2EFE9;
+      --bg-hover: #EAE5DC;
+      --border-soft: #E5DFD5;
+      --text-main: #2A2723;
+      --text-muted: #6E675F;
+      --text-faint: #9B9388;
+      --accent: #4E7262;
+      --accent-soft: #E5EFEA;
+      --accent-mid: #8CB09E;
+      --accent-strong: #375548;
+      --warm: #C47A53;
+      --warm-soft: #F7EAE2;
+      --rest-bg: #EFE9DC;
+      --rest-text: #8C7754;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #181715;
+      --bg-card: #22201D;
+      --bg-subtle: #2A2824;
+      --bg-hover: #33302B;
+      --border-soft: #36332E;
+      --text-main: #EFECE6;
+      --text-muted: #A9A297;
+      --text-faint: #746E65;
+      --accent: #7DA894;
+      --accent-soft: #26362F;
+      --accent-mid: #5E8A76;
+      --accent-strong: #9AC2AF;
+      --warm: #D9926C;
+      --warm-soft: #382820;
+      --rest-bg: #322E26;
+      --rest-text: #C2AF8C;
+    }
+
+    [data-palette="terracotta"] {
+      --accent: #B36A4C;
+      --accent-soft: #F6E9E2;
+      --accent-mid: #D1957B;
+      --accent-strong: #8E4F35;
+    }
+    [data-theme="dark"][data-palette="terracotta"] {
+      --accent: #D98F70;
+      --accent-soft: #3A2720;
+      --accent-mid: #B87255;
+      --accent-strong: #EAB096;
+    }
+
+    [data-palette="slate"] {
+      --accent: #4B6584;
+      --accent-soft: #E6ECF2;
+      --accent-mid: #859EB8;
+      --accent-strong: #354A63;
+    }
+    [data-theme="dark"][data-palette="slate"] {
+      --accent: #82A1C4;
+      --accent-soft: #222D3A;
+      --accent-mid: #5F7FA3;
+      --accent-strong: #A6C0DC;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif-editorial {
+      font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    }
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 1rem;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .subtle-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+    .nav-btn {
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+    }
+    .nav-btn.active {
+      background-color: var(--accent-soft);
+      color: var(--accent-strong);
+      font-weight: 600;
+    }
+    .pill-toggle {
+      border: 1px solid var(--border-soft);
+      background-color: var(--bg-card);
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+    .pill-toggle:hover {
+      border-color: var(--accent-mid);
+      color: var(--text-main);
+    }
+    .pill-toggle.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .habit-cell {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .habit-cell:hover {
+      transform: scale(1.12);
+      border-color: var(--accent-mid);
+    }
+    .habit-cell.done {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .habit-cell.skipped {
+      background-color: var(--rest-bg);
+      border-color: var(--rest-text);
+      color: var(--rest-text);
+    }
+    .habit-cell.unscheduled {
+      background-color: transparent;
+      border-style: dashed;
+      opacity: 0.4;
+    }
+    .year-cell {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      transition: transform 0.1s ease;
+    }
+    .year-cell:hover { transform: scale(1.25); }
+    .journal-textarea {
+      background-color: transparent;
+      color: var(--text-main);
+      resize: none;
+      line-height: 1.85;
+    }
+    .journal-textarea:focus, input:focus, select:focus {
+      outline: none;
+    }
+    .entry-row {
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .entry-row:hover { background-color: var(--bg-subtle); }
+    .entry-row.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-mid);
+    }
+    /* Markdown Preview Styling */
+    .prose-preview h2, .prose-preview h3 {
+      font-family: Georgia, 'Cambria', serif;
+      font-weight: 600;
+      margin-top: 1.1em;
+      margin-bottom: 0.4em;
+    }
+    .prose-preview h2 { font-size: 1.25rem; }
+    .prose-preview h3 { font-size: 1.1rem; }
+    .prose-preview p { margin-bottom: 0.85em; line-height: 1.85; }
+    .prose-preview ul { list-style: disc; padding-left: 1.35rem; margin-bottom: 0.85em; }
+    .prose-preview li { margin-bottom: 0.25em; line-height: 1.7; }
+    .prose-preview blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 0.9rem;
+      font-style: italic;
+      color: var(--text-muted);
+      margin: 0.9em 0;
+    }
+    /* Focus Mode */
+    body.focus-mode header,
+    body.focus-mode #sampleBanner,
+    body.focus-mode #journalTopBar,
+    body.focus-mode #journalSidebarCol {
+      display: none !important;
+    }
+    body.focus-mode #journalMainCol {
+      grid-column: span 12 / span 12 !important;
+      max-width: 780px;
+      margin-left: auto;
+      margin-right: auto;
+      width: 100%;
+    }
+    body.focus-mode main {
+      padding-top: 2rem;
+    }
+    /* Privacy Blur */
+    body.privacy-locked #appShell {
+      filter: blur(18px);
+      pointer-events: none;
+      user-select: none;
+    }
+    .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: var(--border-soft); border-radius: 999px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 70;
+      background-color: var(--text-main);
+      color: var(--bg-card);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Book-Style PDF Print Stylesheet */
+    #printBookArea { display: none; }
+    @media print {
+      body { background: #ffffff !important; color: #1a1a1a !important; }
+      #appShell, #privacyOverlay, #settingsModal, #confirmModal, #photoLightbox, #toast { display: none !important; }
+      #printBookArea {
+        display: block !important;
+        font-family: Georgia, 'Times New Roman', serif;
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 12mm 6mm;
+      }
+      .print-entry { page-break-inside: avoid; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid #ddd; }
+      .print-photo { max-height: 220px; border-radius: 6px; margin-top: 10px; margin-right: 10px; display: inline-block; }
+      #printBookArea .prose-preview blockquote { color: #555555 !important; border-left-color: #4E7262 !important; }
+      #printBookArea .prose-preview p, #printBookArea .prose-preview li { color: #1a1a1a !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="appShell" class="min-h-screen flex flex-col">
+    <!-- Sample Mode Banner -->
+    <div id="sampleBanner" class="hidden border-b px-4 py-2 text-xs sm:text-sm" style="background-color: var(--accent-soft); border-color: var(--border-soft); color: var(--accent-strong);">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span>Previewing sample entries (including a November memory for "On This Day"). Edit freely or clear when ready.</span>
+        <div class="flex items-center gap-2">
+          <button id="btnStartFresh" class="px-3 py-1 rounded-full text-xs font-medium text-white transition" style="background-color: var(--accent);">Start Fresh</button>
+          <button id="btnDismissBanner" class="px-2 py-1 rounded-full text-xs opacity-75 hover:opacity-100">Dismiss</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 border-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-page) 88%, transparent); border-color: var(--border-soft);">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+        <div class="md:hidden text-sm font-serif-editorial font-semibold" style="color: var(--text-main);">Habits &amp; Journal</div>
+
+        <!-- Desktop Tabs -->
+        <nav class="hidden md:flex items-center gap-1 p-1 rounded-full border" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+          <button data-tab="today" class="nav-btn active px-4 py-1.5 rounded-full text-sm flex items-center gap-1.5">
+            <i data-lucide="sun" class="w-4 h-4"></i><span>Today</span>
+          </button>
+          <button data-tab="month" class="nav-btn px-4 py-1.5 rounded-full text-sm flex items-center gap-1.5">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i><span>Month Grid</span>
+          </button>
+          <button data-tab="journal" class="nav-btn px-4 py-1.5 rounded-full text-sm flex items-center gap-1.5">
+            <i data-lucide="feather" class="w-4 h-4"></i><span>Journal</span>
+          </button>
+          <button data-tab="insights" class="nav-btn px-4 py-1.5 rounded-full text-sm flex items-center gap-1.5">
+            <i data-lucide="line-chart" class="w-4 h-4"></i><span>Insights</span>
+          </button>
+        </nav>
+
+        <!-- Month Selector, Privacy Lock & Settings -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <div class="flex items-center rounded-full border px-1.5 sm:px-2 py-1 text-xs sm:text-sm" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+            <button id="btnPrevMonth" class="p-1 rounded-full hover:opacity-75" aria-label="Previous month">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <span id="headerMonthLabel" class="px-1.5 sm:px-2 font-medium whitespace-nowrap">Dec 2026</span>
+            <button id="btnNextMonth" class="p-1 rounded-full hover:opacity-75" aria-label="Next month">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <button id="btnSyncNow" class="hidden px-2.5 py-1.5 rounded-full border text-xs items-center gap-1.5 hover:opacity-80" style="background-color: var(--bg-card); border-color: var(--border-soft); color: var(--text-muted);" title="Sync with Google Sheets">
+            <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+            <span id="headerSyncLabel" class="hidden sm:inline">Synced</span>
+          </button>
+
+          <button id="btnPrivacyLock" class="p-2 rounded-full border hover:opacity-80" style="background-color: var(--bg-card); border-color: var(--border-soft);" aria-label="Lock screen" title="Privacy Lock / Blur">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </button>
+
+          <button id="btnOpenSettings" class="p-2 rounded-full border hover:opacity-80" style="background-color: var(--bg-card); border-color: var(--border-soft);" aria-label="Customize habits and appearance" title="Customize">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Tabs -->
+      <div class="md:hidden border-t px-3 py-1.5 flex items-center justify-around gap-1" style="border-color: var(--border-soft);">
+        <button data-tab="today" class="nav-btn active flex-1 py-1.5 rounded-lg text-xs flex flex-col items-center gap-0.5">
+          <i data-lucide="sun" class="w-4 h-4"></i><span>Today</span>
+        </button>
+        <button data-tab="month" class="nav-btn flex-1 py-1.5 rounded-lg text-xs flex flex-col items-center gap-0.5">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i><span>Month</span>
+        </button>
+        <button data-tab="journal" class="nav-btn flex-1 py-1.5 rounded-lg text-xs flex flex-col items-center gap-0.5">
+          <i data-lucide="feather" class="w-4 h-4"></i><span>Journal</span>
+        </button>
+        <button data-tab="insights" class="nav-btn flex-1 py-1.5 rounded-lg text-xs flex flex-col items-center gap-0.5">
+          <i data-lucide="line-chart" class="w-4 h-4"></i><span>Insights</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+      <!-- ==================== VIEW 1: TODAY ==================== -->
+      <section id="view-today" class="space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p id="todayWeekday" class="text-xs uppercase tracking-widest font-medium" style="color: var(--accent);">Monday</p>
+            <h2 id="todayFullDate" class="font-serif-editorial text-2xl sm:text-3xl font-semibold mt-0.5">December 21, 2026</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnPrevDay" class="px-3 py-1.5 rounded-full border text-sm flex items-center gap-1 hover:opacity-80" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Prev
+            </button>
+            <button id="btnJumpToday" class="px-3.5 py-1.5 rounded-full text-sm font-medium transition" style="background-color: var(--accent-soft); color: var(--accent-strong);">
+              Today
+            </button>
+            <button id="btnNextDay" class="px-3 py-1.5 rounded-full border text-sm flex items-center gap-1 hover:opacity-80" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+              Next <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Column: Grouped Daily Habits -->
+          <div class="lg:col-span-6 space-y-5">
+            <div class="card p-6 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-serif-editorial text-xl font-semibold">Today's Habits</h3>
+                  <p id="todayHabitProgressText" class="text-xs mt-0.5" style="color: var(--text-muted);">0 of 6 completed</p>
+                </div>
+                <button id="btnQuickAddHabit" class="text-xs px-3 py-1.5 rounded-full border flex items-center gap-1 hover:opacity-80" style="border-color: var(--border-soft); color: var(--text-muted);">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> Manage
+                </button>
+              </div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+                <div id="todayHabitProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+              </div>
+              <div id="todayHabitList" class="space-y-4"></div>
+              <p class="text-[11px] pt-1" style="color: var(--text-faint);">Tip: Tap the pause icon on any habit to mark it as a Rest / Skipped day without affecting your monthly rhythm.</p>
+            </div>
+          </div>
+
+          <!-- Right Column: 5 Prayers, Sleep & Mood, Journal Bridge -->
+          <div class="lg:col-span-6 space-y-5">
+            <!-- 5 Daily Prayers -->
+            <div id="prayerCard" class="card p-6 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h3 class="font-serif-editorial text-xl font-semibold">Prayer</h3>
+                <span id="prayerCountLabel" class="text-xs font-medium" style="color: var(--text-muted);">0 / 5</span>
+              </div>
+              <div id="prayerButtons" class="grid grid-cols-5 gap-2"></div>
+            </div>
+
+            <!-- Sleep & Mood -->
+            <div class="card p-6 space-y-4">
+              <h3 class="font-serif-editorial text-xl font-semibold">Sleep &amp; Mood</h3>
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span style="color: var(--text-muted);">Hours of Sleep</span>
+                  <span id="sleepValueLabel" class="font-semibold">Not logged</span>
+                </div>
+                <input id="sleepSlider" type="range" min="4" max="11" step="0.5" value="7.5" class="w-full accent-[var(--accent)] cursor-pointer" />
+                <div class="flex justify-between text-[11px]" style="color: var(--text-faint);">
+                  <span>4h</span><span>6h</span><span>7.5h</span><span>9h</span><span>11h</span>
+                </div>
+              </div>
+              <div class="space-y-2 pt-2 border-t" style="border-color: var(--border-soft);">
+                <div class="flex items-center justify-between text-xs pt-1">
+                  <span style="color: var(--text-muted);">Overall Mood (1–10)</span>
+                  <span id="moodValueLabel" class="font-semibold">Not logged</span>
+                </div>
+                <div id="moodScale" class="grid grid-cols-10 gap-1"></div>
+              </div>
+            </div>
+
+            <!-- Quiet Bridge to Separate Journal -->
+            <div class="card p-5 flex items-center justify-between gap-4">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold uppercase tracking-wider" style="color: var(--accent);">Journal</p>
+                <p id="todayJournalPreview" class="font-serif-editorial text-sm mt-1 truncate" style="color: var(--text-muted);">No entry written for this day yet.</p>
+              </div>
+              <button id="btnOpenDayInJournal" class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-white flex items-center gap-1.5 hover:opacity-90 transition" style="background-color: var(--accent);">
+                <i data-lucide="feather" class="w-3.5 h-3.5"></i> Write
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: MONTH GRID ==================== -->
+      <section id="view-month" class="hidden space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-widest font-medium" style="color: var(--accent);">Monthly Rhythm</p>
+            <h2 id="monthGridTitle" class="font-serif-editorial text-2xl sm:text-3xl font-semibold mt-0.5">December 2026</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs" style="color: var(--text-muted);">
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background-color: var(--accent);"></span> Done</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block border" style="background-color: var(--rest-bg); border-color: var(--rest-text);"></span> Rest / Skip</span>
+            <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block border border-dashed opacity-50" style="border-color: var(--border-soft);"></span> Off-day</span>
+            <span>· Tap tile to cycle</span>
+          </div>
+        </div>
+
+        <div class="card p-4 sm:p-6 overflow-hidden">
+          <div class="overflow-x-auto custom-scroll pb-2">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr id="monthGridHeaderRow"></tr>
+              </thead>
+              <tbody id="monthGridBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div id="monthPrayerSummaryCard" class="card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif-editorial text-lg font-semibold">Prayer Consistency</h3>
+              <span id="monthPrayerTotal" class="text-xs font-medium" style="color: var(--accent);"></span>
+            </div>
+            <div id="monthPrayerBars" class="space-y-2.5"></div>
+          </div>
+
+          <div class="card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif-editorial text-lg font-semibold">Monthly Highlights</h3>
+              <span class="text-xs" style="color: var(--text-muted);">Key moments of the month</span>
+            </div>
+            <div id="monthHighlightsQuickList" class="space-y-2"></div>
+            <form id="formAddHighlightMonth" class="flex gap-2 pt-1">
+              <input id="inputHighlightMonth" type="text" placeholder="Add a highlight for this month..." class="flex-1 px-3 py-2 rounded-lg text-sm subtle-box" />
+              <button type="submit" class="px-4 py-2 rounded-lg text-sm font-medium text-white" style="background-color: var(--accent);">Add</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: DEDICATED JOURNAL NOTEBOOK ==================== -->
+      <section id="view-journal" class="hidden space-y-5">
+        <!-- Top Journal Bar -->
+        <div id="journalTopBar" class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs uppercase tracking-widest font-medium" style="color: var(--accent);">Personal Notebook</p>
+            <h2 id="journalViewTitle" class="font-serif-editorial text-2xl sm:text-3xl font-semibold mt-0.5">December 2026 Journal</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnJournalToday" class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium text-white flex items-center gap-1.5 hover:opacity-90 transition" style="background-color: var(--accent);">
+              <i data-lucide="pen-line" class="w-4 h-4"></i> Today's Page
+            </button>
+            <button id="btnPrintBook" class="px-3.5 py-2 rounded-full border text-xs sm:text-sm font-medium flex items-center gap-1.5 hover:opacity-80" style="background-color: var(--bg-card); border-color: var(--border-soft);" title="Print or save month as book-style PDF">
+              <i data-lucide="printer" class="w-4 h-4"></i> PDF Book
+            </button>
+            <button id="btnExportMarkdown" class="px-3.5 py-2 rounded-full border text-xs sm:text-sm font-medium flex items-center gap-1.5 hover:opacity-80" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+              <i data-lucide="download" class="w-4 h-4"></i> .md
+            </button>
+            <button id="btnExportJson" class="px-3.5 py-2 rounded-full border text-xs sm:text-sm font-medium flex items-center gap-1.5 hover:opacity-80" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+              <i data-lucide="file-json" class="w-4 h-4"></i> Backup
+            </button>
+            <label class="px-3.5 py-2 rounded-full border text-xs sm:text-sm font-medium flex items-center gap-1.5 cursor-pointer hover:opacity-80" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+              <i data-lucide="upload" class="w-4 h-4"></i> Import
+              <input id="inputImportJson" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Two-Pane Notebook Studio -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Sidebar -->
+          <aside id="journalSidebarCol" class="lg:col-span-4 space-y-4">
+            <!-- Daily Pages vs Monthly Review Switcher -->
+            <div class="card p-2 grid grid-cols-2 gap-1">
+              <button id="btnSubDailyPages" class="nav-btn active py-2 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Daily Pages
+              </button>
+              <button id="btnSubMonthlyReview" class="nav-btn py-2 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5">
+                <i data-lucide="calendar-heart" class="w-3.5 h-3.5"></i> Month Review
+              </button>
+            </div>
+
+            <!-- On This Day Card (shows when a past-month/year memory exists) -->
+            <div id="onThisDayCard" class="hidden card p-4 space-y-2" style="background-color: var(--accent-soft); border-color: var(--accent-mid);">
+              <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wider" style="color: var(--accent-strong);">
+                <span class="flex items-center gap-1.5"><i data-lucide="history" class="w-3.5 h-3.5"></i> On This Day</span>
+                <span id="onThisDayAgo">1 month ago</span>
+              </div>
+              <p id="onThisDayTitle" class="font-serif-editorial text-sm font-semibold"></p>
+              <p id="onThisDaySnippet" class="font-serif-editorial text-xs line-clamp-3" style="color: var(--text-muted);"></p>
+              <button id="btnOpenOnThisDay" class="text-xs font-medium underline" style="color: var(--accent-strong);">Read full entry</button>
+            </div>
+
+            <!-- Entries List -->
+            <div class="card p-4 space-y-3">
+              <div class="flex items-center gap-2 px-3 py-2 rounded-lg subtle-box">
+                <i data-lucide="search" class="w-4 h-4 shrink-0" style="color: var(--text-faint);"></i>
+                <input id="journalSearchInput" type="text" placeholder="Search entries or #tags..." class="w-full bg-transparent text-sm" />
+              </div>
+              <div class="flex items-center justify-between text-xs px-1">
+                <span id="journalEntriesCount" style="color: var(--text-muted);">0 entries</span>
+                <button id="btnToggleShowAllDays" class="font-medium hover:underline" style="color: var(--accent);">Show all days</button>
+              </div>
+              <div id="journalSidebarList" class="space-y-1 max-h-[380px] overflow-y-auto custom-scroll pr-1"></div>
+            </div>
+
+            <!-- Monthly Highlights -->
+            <div class="card p-4 space-y-3">
+              <h3 class="font-serif-editorial text-base font-semibold">Monthly Highlights</h3>
+              <div id="journalHighlightsList" class="space-y-1.5"></div>
+              <form id="formAddHighlightJournal" class="flex gap-2">
+                <input id="inputHighlightJournal" type="text" placeholder="Add a highlight..." class="flex-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm subtle-box" />
+                <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-medium text-white" style="background-color: var(--accent);">Add</button>
+              </form>
+            </div>
+          </aside>
+
+          <!-- Right Main Canvas -->
+          <div id="journalMainCol" class="lg:col-span-8">
+
+            <!-- Mode A: Daily Writing Page -->
+            <div id="journalDailyPane" class="card p-6 sm:p-10 space-y-5 min-h-[580px] flex flex-col">
+              <!-- Page Header -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b" style="border-color: var(--border-soft);">
+                <div>
+                  <p id="journalPageWeekday" class="text-xs uppercase tracking-widest font-medium" style="color: var(--accent);">Monday</p>
+                  <h3 id="journalPageDate" class="font-serif-editorial text-2xl font-semibold mt-0.5">December 21, 2026</h3>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="btnJournalPrevDay" class="p-2 rounded-full border hover:opacity-75" style="border-color: var(--border-soft);" aria-label="Previous day">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  </button>
+                  <button id="btnJournalNextDay" class="p-2 rounded-full border hover:opacity-75" style="border-color: var(--border-soft);" aria-label="Next day">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                  <button id="btnTogglePreview" class="px-3 py-1.5 rounded-full border text-xs font-medium hover:opacity-80" style="border-color: var(--border-soft);">Preview</button>
+                  <button id="btnToggleFocusMode" class="px-3 py-1.5 rounded-full border text-xs font-medium flex items-center gap-1 hover:opacity-80" style="border-color: var(--border-soft);" title="Distraction-free Focus Mode">
+                    <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> <span id="focusModeLabel">Focus</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Entry Title -->
+              <input id="inputJournalTitle" type="text" placeholder="Title your page (optional)..." class="w-full bg-transparent font-serif-editorial text-xl sm:text-2xl font-medium placeholder:opacity-35" />
+
+              <!-- Subtle Formatting Bar -->
+              <div id="formattingBar" class="flex flex-wrap items-center gap-1 pb-1">
+                <button data-fmt="bold" class="px-2 py-1 rounded-md text-xs font-bold hover:bg-[var(--bg-subtle)]" title="Bold">B</button>
+                <button data-fmt="italic" class="px-2 py-1 rounded-md text-xs italic font-serif-editorial hover:bg-[var(--bg-subtle)]" title="Italic">I</button>
+                <button data-fmt="heading" class="px-2 py-1 rounded-md text-xs font-semibold hover:bg-[var(--bg-subtle)]" title="Heading">H</button>
+                <button data-fmt="list" class="p-1.5 rounded-md hover:bg-[var(--bg-subtle)]" title="Bullet list"><i data-lucide="list" class="w-3.5 h-3.5"></i></button>
+                <button data-fmt="quote" class="p-1.5 rounded-md hover:bg-[var(--bg-subtle)]" title="Pull quote"><i data-lucide="quote" class="w-3.5 h-3.5"></i></button>
+                <span class="mx-1 h-4 w-px" style="background-color: var(--border-soft);"></span>
+                <select id="selectTemplate" class="text-xs px-2.5 py-1 rounded-md subtle-box cursor-pointer" aria-label="Insert template">
+                  <option value="">Insert template...</option>
+                  <option value="morning">Morning Pages</option>
+                  <option value="evening">Evening Unwind</option>
+                  <option value="weekly">Weekly Reset</option>
+                  <option value="reading">Reading Reflection</option>
+                </select>
+                <span id="saveStatusLabel" class="ml-auto text-[11px]" style="color: var(--text-faint);">Saved</span>
+              </div>
+
+              <!-- Write Textarea vs Rendered Markdown Preview -->
+              <textarea id="inputJournalBody" rows="13" placeholder="Start writing... Let your thoughts take up as much space as they need." class="journal-textarea flex-1 w-full text-base sm:text-[17px] font-serif-editorial placeholder:opacity-40"></textarea>
+              <div id="journalPreviewPane" class="hidden flex-1 prose-preview font-serif-editorial text-base sm:text-[17px] py-1"></div>
+
+              <!-- Attached Photos Strip -->
+              <div id="journalPhotosStrip" class="hidden flex-wrap gap-3 pt-2"></div>
+
+              <!-- Quiet Writing Footer -->
+              <div class="pt-4 border-t space-y-3" style="border-color: var(--border-soft);">
+                <!-- Prompt Drawer -->
+                <div id="promptDrawer" class="hidden flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl subtle-box">
+                  <p id="promptText" class="text-xs sm:text-sm italic flex-1 min-w-[200px]" style="color: var(--text-muted);"></p>
+                  <div class="flex items-center gap-1.5">
+                    <button id="btnInsertPrompt" class="text-xs px-2.5 py-1 rounded-full font-medium text-white" style="background-color: var(--accent);">Insert</button>
+                    <button id="btnShufflePrompt" class="p-1.5 rounded-full hover:opacity-75" title="Another prompt" aria-label="Another prompt">
+                      <i data-lucide="refresh-cw" class="w-3.5 h-3.5" style="color: var(--text-muted);"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Tags Drawer -->
+                <div id="tagsDrawer" class="hidden flex-wrap items-center gap-1.5"></div>
+
+                <!-- Minimal Bottom Toolbar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 text-xs" style="color: var(--text-muted);">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button id="btnTogglePromptDrawer" class="px-3 py-1.5 rounded-full border flex items-center gap-1.5 hover:opacity-80" style="border-color: var(--border-soft);">
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Prompt
+                    </button>
+                    <button id="btnToggleTagsDrawer" class="px-3 py-1.5 rounded-full border flex items-center gap-1.5 hover:opacity-80" style="border-color: var(--border-soft);">
+                      <i data-lucide="tag" class="w-3.5 h-3.5"></i> <span id="activeTagsBtnLabel">Tags</span>
+                    </button>
+                    <label class="px-3 py-1.5 rounded-full border flex items-center gap-1.5 cursor-pointer hover:opacity-80" style="border-color: var(--border-soft);">
+                      <i data-lucide="image-plus" class="w-3.5 h-3.5"></i> Photo
+                      <input id="inputJournalPhoto" type="file" accept="image/*" class="hidden" />
+                    </label>
+                  </div>
+                  <span id="wordCountLabel" style="color: var(--text-faint);">0 words</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mode B: End-of-Month Review Page -->
+            <div id="journalReviewPane" class="hidden card p-6 sm:p-10 space-y-6 min-h-[580px]">
+              <div class="pb-4 border-b" style="border-color: var(--border-soft);">
+                <p class="text-xs uppercase tracking-widest font-medium" style="color: var(--accent);">Monthly Retrospective</p>
+                <h3 id="reviewMonthHeading" class="font-serif-editorial text-2xl font-semibold mt-0.5">December 2026 Review</h3>
+              </div>
+
+              <!-- Auto-Pulled Month Snapshot -->
+              <div id="reviewStatsRow" class="grid grid-cols-3 gap-3"></div>
+
+              <!-- Auto-Pulled Highlights -->
+              <div class="space-y-2">
+                <h4 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Highlights You Saved</h4>
+                <div id="reviewHighlightsSummary" class="space-y-1.5"></div>
+              </div>
+
+              <!-- Guided Monthly Reflection -->
+              <div class="space-y-2 pt-2 border-t" style="border-color: var(--border-soft);">
+                <label for="inputMonthReflection" class="font-serif-editorial text-lg font-semibold block pt-2">Looking Back on the Month</label>
+                <p class="text-xs" style="color: var(--text-muted);">What worked well, what shifted, and what do you want to carry gently into next month?</p>
+                <textarea id="inputMonthReflection" rows="10" placeholder="Write your monthly reflection here..." class="journal-textarea w-full text-base font-serif-editorial mt-2 placeholder:opacity-40"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: INSIGHTS (MONTHLY + YEARLY) ==================== -->
+      <section id="view-insights" class="hidden space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p class="text-xs uppercase tracking-widest font-medium" style="color: var(--accent);">Quiet Patterns</p>
+            <h2 id="insightsTitle" class="font-serif-editorial text-2xl sm:text-3xl font-semibold mt-0.5">December 2026 Overview</h2>
+          </div>
+          <div class="flex items-center p-1 rounded-full border" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+            <button id="btnInsightsMonthly" class="nav-btn active px-4 py-1.5 rounded-full text-xs sm:text-sm">Monthly</button>
+            <button id="btnInsightsYearly" class="nav-btn px-4 py-1.5 rounded-full text-xs sm:text-sm">Yearly View</button>
+          </div>
+        </div>
+
+        <!-- Monthly Insights Subview -->
+        <div id="insightsMonthlyPane" class="space-y-6">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card p-5">
+              <p class="text-xs font-medium" style="color: var(--text-muted);">Habit Rhythm</p>
+              <p id="statHabitRate" class="font-serif-editorial text-3xl font-semibold mt-1">0%</p>
+              <p id="statHabitSub" class="text-xs mt-1" style="color: var(--text-faint);">0 completed</p>
+            </div>
+            <div class="card p-5">
+              <p class="text-xs font-medium" style="color: var(--text-muted);">Avg. Sleep</p>
+              <p id="statAvgSleep" class="font-serif-editorial text-3xl font-semibold mt-1">—</p>
+              <p id="statSleepSub" class="text-xs mt-1" style="color: var(--text-faint);">0 nights logged</p>
+            </div>
+            <div class="card p-5">
+              <p class="text-xs font-medium" style="color: var(--text-muted);">Avg. Mood</p>
+              <p id="statAvgMood" class="font-serif-editorial text-3xl font-semibold mt-1">—</p>
+              <p class="text-xs mt-1" style="color: var(--text-faint);">Out of 10</p>
+            </div>
+            <div class="card p-5">
+              <p class="text-xs font-medium" style="color: var(--text-muted);">Journal Pages</p>
+              <p id="statJournalCount" class="font-serif-editorial text-3xl font-semibold mt-1">0</p>
+              <p id="statWordTotal" class="text-xs mt-1" style="color: var(--text-faint);">0 words written</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="card p-5 space-y-3">
+              <div>
+                <h3 class="font-serif-editorial text-lg font-semibold">Daily Habit Rhythm</h3>
+                <p class="text-xs" style="color: var(--text-muted);">Percentage of scheduled habits completed (excluding rest days)</p>
+              </div>
+              <div class="relative h-64">
+                <canvas id="chartDailyHabits"></canvas>
+              </div>
+            </div>
+
+            <div class="card p-5 space-y-3">
+              <div>
+                <h3 class="font-serif-editorial text-lg font-semibold">Sleep &amp; Mood</h3>
+                <p class="text-xs" style="color: var(--text-muted);">How your rest and daily mood move together</p>
+              </div>
+              <div class="relative h-64">
+                <canvas id="chartSleepMood"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-6 space-y-4">
+            <div>
+              <h3 class="font-serif-editorial text-lg font-semibold">Habit Breakdown</h3>
+              <p class="text-xs" style="color: var(--text-muted);">Consistency across scheduled days this month</p>
+            </div>
+            <div id="insightsHabitBreakdown" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3.5"></div>
+          </div>
+        </div>
+
+        <!-- Yearly 12-Month Bird's-Eye Subview -->
+        <div id="insightsYearlyPane" class="hidden space-y-5">
+          <div class="card p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div>
+                  <h3 id="yearlyHeatmapTitle" class="font-serif-editorial text-xl font-semibold">2026 Year in Pixels</h3>
+                  <p class="text-xs mt-0.5" style="color: var(--text-muted);">Click any day square to jump straight to that date.</p>
+                </div>
+                <div class="flex items-center rounded-full border px-1.5 py-0.5 text-xs" style="border-color: var(--border-soft);">
+                  <button id="btnPrevYear" type="button" class="p-1 hover:opacity-75" aria-label="Previous year"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i></button>
+                  <span id="yearlyYearLabel" class="px-1.5 font-medium">2026</span>
+                  <button id="btnNextYear" type="button" class="p-1 hover:opacity-75" aria-label="Next year"><i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+              <select id="selectYearlyMetric" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm subtle-box cursor-pointer"></select>
+            </div>
+            <div class="overflow-x-auto custom-scroll pb-2">
+              <div id="yearlyHeatmapGrid" class="space-y-1.5 min-w-[600px]"></div>
+            </div>
+            <div id="yearlyLegend" class="flex flex-wrap items-center gap-4 text-xs pt-2 border-t" style="border-color: var(--border-soft); color: var(--text-muted);"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Privacy Lock Overlay -->
+  <div id="privacyOverlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background-color: color-mix(in srgb, var(--bg-page) 82%, transparent); backdrop-filter: blur(14px);">
+    <div class="card w-full max-w-xs p-7 text-center space-y-4 shadow-2xl">
+      <div class="w-11 h-11 rounded-full mx-auto flex items-center justify-center" style="background-color: var(--accent-soft); color: var(--accent-strong);">
+        <i data-lucide="lock" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h3 class="font-serif-editorial text-xl font-semibold">Locked</h3>
+        <p id="privacyOverlayHint" class="text-xs mt-1" style="color: var(--text-muted);">Enter your 4-digit PIN to unlock.</p>
+      </div>
+      <form id="formUnlockPin" class="space-y-3">
+        <input id="inputUnlockPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-32 mx-auto block text-center tracking-[0.5em] text-xl py-2 rounded-xl subtle-box" />
+        <p id="pinErrorMsg" class="hidden text-xs text-red-500">Incorrect PIN. Try again.</p>
+        <button id="btnUnlockNow" type="submit" class="w-full py-2 rounded-full text-sm font-medium text-white" style="background-color: var(--accent);">Unlock</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings / Customize Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40">
+    <div class="card w-full max-w-xl max-h-[88vh] overflow-y-auto custom-scroll p-6 space-y-6 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-editorial text-xl font-semibold">Settings</h3>
+        <button id="btnCloseSettings" class="p-1.5 rounded-full hover:opacity-75" aria-label="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Appearance -->
+      <div class="space-y-2.5">
+        <h4 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Appearance</h4>
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl subtle-box">
+          <span class="text-sm font-medium">Theme</span>
+          <div class="flex gap-1.5">
+            <button data-set-theme="light" class="pill-toggle px-3 py-1 rounded-full text-xs">Warm Paper</button>
+            <button data-set-theme="dark" class="pill-toggle px-3 py-1 rounded-full text-xs">Evening Ink</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl subtle-box">
+          <span class="text-sm font-medium">Accent Palette</span>
+          <div class="flex gap-1.5">
+            <button data-set-palette="sage" class="pill-toggle px-3 py-1 rounded-full text-xs">Sage</button>
+            <button data-set-palette="terracotta" class="pill-toggle px-3 py-1 rounded-full text-xs">Terracotta</button>
+            <button data-set-palette="slate" class="pill-toggle px-3 py-1 rounded-full text-xs">Slate</button>
+          </div>
+        </div>
+        <label class="flex items-center justify-between p-3 rounded-xl subtle-box cursor-pointer">
+          <span class="text-sm font-medium">Show Prayer Tracker (5 Daily Prayers)</span>
+          <input id="toggleShowPrayer" type="checkbox" class="w-4 h-4 accent-[var(--accent)]" />
+        </label>
+      </div>
+
+      <!-- Manage Habits (with Time-of-Day & Schedule) -->
+      <div class="space-y-3">
+        <h4 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Habits, Time of Day &amp; Schedule</h4>
+        <div id="settingsHabitList" class="space-y-2"></div>
+        <form id="formAddHabit" class="p-3.5 rounded-xl subtle-box space-y-2.5">
+          <input id="inputNewHabitName" type="text" placeholder="New habit name (e.g., Read 20 minutes)..." class="w-full px-3 py-2 rounded-lg text-sm border" style="background-color: var(--bg-card); border-color: var(--border-soft);" required />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="selectNewHabitTime" class="px-3 py-2 rounded-lg text-xs border" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+              <option value="morning">Morning</option>
+              <option value="afternoon">Afternoon</option>
+              <option value="evening">Evening</option>
+              <option value="anytime" selected>Anytime</option>
+            </select>
+            <select id="selectNewHabitSchedule" class="px-3 py-2 rounded-lg text-xs border" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+              <option value="daily" selected>Every day</option>
+              <option value="weekdays">Weekdays (Mon–Fri)</option>
+              <option value="weekends">Weekends (Sat–Sun)</option>
+              <option value="mwf">Mon / Wed / Fri</option>
+              <option value="tth">Tue / Thu</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full py-2 rounded-lg text-xs font-medium text-white" style="background-color: var(--accent);">Add Habit</button>
+        </form>
+      </div>
+
+      <!-- Cloud Sync (Google Sheets) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Cloud Sync (Google Sheets)</h4>
+          <span id="syncStatusBadge" class="text-xs font-medium" style="color: var(--text-faint);">Not connected</span>
+        </div>
+        <div class="p-3.5 rounded-xl subtle-box space-y-2.5">
+          <p class="text-xs" style="color: var(--text-muted);">Paste your deployed Google Apps Script Web App URL below on both your laptop and phone to keep them automatically in sync.</p>
+          <input id="inputSyncUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-lg text-xs border" style="background-color: var(--bg-card); border-color: var(--border-soft);" />
+          <input id="inputSyncSecret" type="password" placeholder="Optional passphrase (must match script)" class="w-full px-3 py-2 rounded-lg text-xs border" style="background-color: var(--bg-card); border-color: var(--border-soft);" />
+          <div class="flex flex-wrap gap-2">
+            <button id="btnSaveSyncAndPull" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-white" style="background-color: var(--accent);">Save &amp; Sync</button>
+            <button id="btnPushToSheet" type="button" class="px-3 py-1.5 rounded-lg text-xs border" style="border-color: var(--border-soft);">Push Local Data</button>
+            <button id="btnCopyAppsScript" type="button" class="px-3 py-1.5 rounded-lg text-xs border" style="border-color: var(--border-soft);">Copy Apps Script</button>
+            <button id="btnDisconnectSync" type="button" class="px-3 py-1.5 rounded-lg text-xs text-red-600 border border-red-200 hover:bg-red-50">Disconnect</button>
+          </div>
+          <p id="syncDetailMsg" class="text-[11px] hidden" style="color: var(--text-muted);"></p>
+        </div>
+      </div>
+
+      <!-- Privacy PIN -->
+      <div class="space-y-2.5">
+        <h4 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Privacy Lock</h4>
+        <div class="p-3.5 rounded-xl subtle-box space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm">Optional 4-digit PIN for the lock button</span>
+            <span id="pinStatusBadge" class="text-xs font-medium" style="color: var(--accent);">No PIN (blur only)</span>
+          </div>
+          <form id="formSetPin" class="flex gap-2">
+            <input id="inputNewPin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" class="w-32 px-3 py-1.5 rounded-lg text-xs border text-center tracking-widest" style="background-color: var(--bg-card); border-color: var(--border-soft);" />
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-white" style="background-color: var(--accent);">Save PIN</button>
+            <button id="btnClearPin" type="button" class="px-3 py-1.5 rounded-lg text-xs border" style="border-color: var(--border-soft);">Remove</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Install as App (PWA) -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--text-muted);">Install as App</h4>
+        <div class="p-3.5 rounded-xl subtle-box text-xs space-y-1.5" style="color: var(--text-muted);">
+          <p><strong style="color: var(--text-main);">iPhone / iPad:</strong> Host this file (e.g. Netlify Drop or GitHub Pages), open in Safari, tap <strong>Share → Add to Home Screen</strong>.</p>
+          <p><strong style="color: var(--text-main);">Windows / Desktop:</strong> Open in Chrome or Edge, click the <strong>Install</strong> icon in the address bar (or Menu → Save and Share → Install page as app).</p>
+        </div>
+      </div>
+
+      <!-- Reset Section -->
+      <div class="pt-3 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-soft);">
+        <span class="text-xs" style="color: var(--text-muted);">Want a blank slate?</span>
+        <button id="btnClearAllData" class="text-xs px-3 py-1.5 rounded-full border text-red-600 border-red-200 hover:bg-red-50 transition">Clear All Logged Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40">
+    <div class="card w-full max-w-sm p-6 space-y-4 shadow-2xl">
+      <h3 id="confirmTitle" class="font-serif-editorial text-lg font-semibold">Start Fresh?</h3>
+      <p id="confirmBody" class="text-sm" style="color: var(--text-muted);"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btnConfirmCancel" class="px-4 py-1.5 rounded-full border text-sm" style="border-color: var(--border-soft);">Cancel</button>
+        <button id="btnConfirmOk" class="px-4 py-1.5 rounded-full text-sm font-medium text-white bg-red-600 hover:bg-red-700">Clear Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox -->
+  <div id="photoLightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-6 bg-black/80">
+    <button id="btnCloseLightbox" class="absolute top-5 right-5 p-2 rounded-full bg-white/15 text-white hover:bg-white/25" aria-label="Close photo">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    <img id="lightboxImg" src="" alt="Journal photo" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl" />
+  </div>
+
+  <!-- Hidden Book-Style Print Area -->
+  <div id="printBookArea"></div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">Saved</div>
+
+  <script>
+    (function () {
+      // Inject dynamic PWA manifest so hosted versions install cleanly
+      try {
+        const manifest = {
+          name: 'Habits & Journal',
+          short_name: 'Journal',
+          display: 'standalone',
+          background_color: '#F9F7F2',
+          theme_color: '#4E7262',
+          start_url: '.'
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      const STORAGE_KEY = 'personal_habit_journal_v1';
+      const SYNC_CONFIG_KEY = 'personal_habit_journal_sync_v1';
+      const APPS_SCRIPT_CODE = `// Paste into Extensions -> Apps Script in a blank Google Sheet
+// Optional: set a passphrase below (or leave '' for none)
+const SECRET = '';
+const SHEET_NAME = 'AppData';
+const CHUNK_SIZE = 40000;
+
+function getSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  return ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+}
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    const token = (e && e.parameter && e.parameter.token) || '';
+    if (SECRET && token !== SECRET) return jsonOut_({ ok: false, error: 'Invalid passphrase' });
+    const sheet = getSheet_();
+    const lastRow = sheet.getLastRow();
+    if (lastRow === 0) return jsonOut_({ ok: true, empty: true, data: null });
+    const chunks = sheet.getRange(1, 1, lastRow, 1).getValues().map(r => r[0] || '');
+    const raw = chunks.join('');
+    if (!raw) return jsonOut_({ ok: true, empty: true, data: null });
+    return jsonOut_({ ok: true, data: JSON.parse(raw), updatedAt: sheet.getRange(1, 2).getValue() || '' });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (SECRET && (body.token || '') !== SECRET) return jsonOut_({ ok: false, error: 'Invalid passphrase' });
+    const raw = JSON.stringify(body.data || {});
+    const sheet = getSheet_();
+    sheet.clearContents();
+    const rows = [];
+    for (let i = 0; i < raw.length; i += CHUNK_SIZE) {
+      rows.push([raw.slice(i, i + CHUNK_SIZE)]);
+    }
+    if (rows.length === 0) rows.push(['{}']);
+    sheet.getRange(1, 1, rows.length, 1).setValues(rows);
+    sheet.getRange(1, 2).setValue(new Date().toISOString());
+    return jsonOut_({ ok: true, savedAt: new Date().toISOString() });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: String(err) });
+  }
+}`;
+
+      function loadSyncConfig() {
+        try {
+          const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { url: '', secret: '' };
+      }
+
+      function saveSyncConfig(cfg) {
+        try {
+          localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg));
+        } catch (e) {}
+      }
+
+      let syncConfig = loadSyncConfig();
+      let syncDebounceTimer = null;
+      let isSyncingNow = false;
+      const PRAYERS = [
+        { key: 'F', name: 'Fajr' },
+        { key: 'D', name: 'Dhuhr' },
+        { key: 'A', name: 'Asr' },
+        { key: 'M', name: 'Maghrib' },
+        { key: 'I', name: 'Isha' }
+      ];
+      const TIME_GROUPS = [
+        { key: 'morning', label: 'Morning', icon: 'sunrise' },
+        { key: 'afternoon', label: 'Afternoon', icon: 'sun' },
+        { key: 'evening', label: 'Evening', icon: 'moon' },
+        { key: 'anytime', label: 'Anytime', icon: 'sparkles' }
+      ];
+      const SCHEDULE_LABELS = {
+        daily: 'Every day',
+        weekdays: 'Mon–Fri',
+        weekends: 'Sat–Sun',
+        mwf: 'Mon / Wed / Fri',
+        tth: 'Tue / Thu'
+      };
+      const AVAILABLE_TAGS = ['reflection', 'gratitude', 'family', 'work', 'health', 'calm', 'idea', 'milestone'];
+      const PROMPTS = [
+        'What felt quietly meaningful today?',
+        'What gave you energy today, and what drained it?',
+        'Write down one small detail from today you never want to forget.',
+        'What is something you handled better today than you would have a year ago?',
+        'Who made your day a little lighter, and why?',
+        'What is one thing you can gently let go of tonight?',
+        'If today were a chapter in a book, what would its title be?'
+      ];
+      const TEMPLATES = {
+        morning: '## Morning Check-In\n- How I am feeling waking up: \n- One thing I want to give my full attention today: \n- Something I am looking forward to: ',
+        evening: '## Evening Unwind\n- A quiet moment worth keeping from today: \n- What drained me vs. what restored me: \n- One thing I can let go of tonight: ',
+        weekly: '## Weekly Reset\n- Highlights from this past week:\n  - \n- What felt out of balance:\n- One gentle intention for the week ahead:',
+        reading: '## Reading Notes\n- Book / Chapter: \n> Favorite line or passage:\n\n- What it made me think about:'
+      };
+      const MOOD_WORDS = ['', 'Heavy', 'Low', 'Drained', 'Restless', 'Okay', 'Steady', 'Good', 'Warm', 'Bright', 'Radiant'];
+      const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const SHORT_WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+      const _now = new Date();
+      const TODAY_YEAR = _now.getFullYear();
+      const TODAY_MONTH = _now.getMonth();
+      const TODAY_DAY = _now.getDate();
+
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function dateKey(y, m, d) { return `${y}-${pad(m + 1)}-${pad(d)}`; }
+      function monthKey(y, m) { return `${y}-${pad(m + 1)}`; }
+      function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+
+      function isScheduledForDay(habit, y, m, d) {
+        const dow = new Date(y, m, d).getDay(); // 0=Sun..6=Sat
+        const sched = habit.schedule || 'daily';
+        if (sched === 'daily') return true;
+        if (sched === 'weekdays') return dow >= 1 && dow <= 5;
+        if (sched === 'weekends') return dow === 0 || dow === 6;
+        if (sched === 'mwf') return dow === 1 || dow === 3 || dow === 5;
+        if (sched === 'tth') return dow === 2 || dow === 4;
+        return true;
+      }
+
+      // Habit state helper: supports legacy boolean true or string 'done' | 'skipped'
+      function getHabitStatus(dayObj, habitId) {
+        if (!dayObj || !dayObj.habits) return null;
+        const val = dayObj.habits[habitId];
+        if (val === true || val === 'done') return 'done';
+        if (val === 'skipped') return 'skipped';
+        return null;
+      }
+
+      function createDefaultState() {
+        const habits = [
+          { id: 'h1', name: 'Morning walk or stretch', timeOfDay: 'morning', schedule: 'daily' },
+          { id: 'h2', name: 'Cook a nourishing meal', timeOfDay: 'afternoon', schedule: 'weekdays' },
+          { id: 'h3', name: 'Read 20 minutes', timeOfDay: 'evening', schedule: 'daily' },
+          { id: 'h4', name: 'No screens before bed', timeOfDay: 'evening', schedule: 'daily' },
+          { id: 'h5', name: 'Evening tidy (10 mins)', timeOfDay: 'evening', schedule: 'mwf' },
+          { id: 'h6', name: 'Call or message someone I care about', timeOfDay: 'anytime', schedule: 'weekends' }
+        ];
+
+        const sampleDays = {
+          '2026-11-21': {
+            habits: { h1: 'done', h3: 'done', h4: 'done', h6: 'done' },
+            prayers: { F: true, D: true, A: true, M: true, I: true },
+            sleep: 8,
+            mood: 8,
+            title: 'First crisp frost of November',
+            journal: 'Woke up to frost across the grass and stayed inside with warm spiced tea for an hour.\n\n> Slow mornings change the temperature of the entire day.\n\nFinished organizing my winter reading stack and felt genuinely excited for December.',
+            tags: ['calm', 'gratitude'],
+            photos: []
+          },
+          '2026-12-13': {
+            habits: { h1: 'done', h3: 'done', h4: 'done', h6: 'done' },
+            prayers: { F: true, D: true, A: true, M: true, I: true },
+            sleep: 8.5,
+            mood: 9,
+            title: 'Golden winter light',
+            journal: 'One of those rare Sundays that felt spacious from start to finish. Around 3pm the winter sun hit the living room wall and the whole house went quiet.\n\n- Prepped groceries for the week\n- Finished the novel I started in November\n- Kept my phone out of the bedroom',
+            tags: ['milestone', 'gratitude'],
+            photos: []
+          },
+          '2026-12-15': {
+            habits: { h1: 'done', h2: 'done', h3: 'done', h4: 'done' },
+            prayers: { F: true, D: true, A: true, M: true, I: true },
+            sleep: 7.5,
+            mood: 8,
+            title: 'Spiced roasted carrots & quiet evenings',
+            journal: 'Tried a new spiced roasted carrot recipe and it turned out better than expected. Noticed how much calmer my evenings feel when I tidy up right after dinner instead of leaving it until I am exhausted.',
+            tags: ['health', 'reflection'],
+            photos: []
+          },
+          '2026-12-17': {
+            habits: { h1: 'skipped', h2: 'done', h3: 'done', h4: 'done' },
+            prayers: { F: true, D: true, A: true, M: true, I: true },
+            sleep: 8,
+            mood: 8,
+            title: 'Park lights after sunset',
+            journal: 'Gave myself a rest day on the morning stretch because my shoulders were sore, and went for a slow walk through the park after sunset instead.',
+            tags: ['health', 'calm'],
+            photos: []
+          },
+          '2026-12-19': {
+            habits: { h1: 'done', h3: 'done', h4: 'done', h6: 'done' },
+            prayers: { F: true, D: true, A: true, M: true, I: true },
+            sleep: 8,
+            mood: 9,
+            title: 'Long catch-up call',
+            journal: 'Called my sister expecting a five-minute check-in and ended up talking for an hour. Those unplanned conversations always recharge me.',
+            tags: ['family', 'gratitude'],
+            photos: []
+          },
+          '2026-12-20': {
+            habits: { h1: 'done', h3: 'done', h4: 'done', h6: 'done' },
+            prayers: { F: true, D: true, A: true, M: true, I: true },
+            sleep: 7.5,
+            mood: 8,
+            title: 'Sunday reset',
+            journal: '## Weekly Reset\n- Kept sleep above 7.5 hours almost every night\n- Felt noticeably calmer when journaling before bed\n\nReady for a steady winter week.',
+            tags: ['reflection', 'calm'],
+            photos: []
+          },
+          '2026-12-21': {
+            habits: { h1: 'done', h2: 'done' },
+            prayers: { F: true, D: true, A: false, M: false, I: false },
+            sleep: 8,
+            mood: 8,
+            title: 'Winter solstice',
+            journal: 'Shortest day of the year—quiet morning light and a fresh notebook page to write on.\n\n> From here on out, the days slowly get brighter.',
+            tags: ['calm', 'reflection'],
+            photos: []
+          }
+        };
+
+        return {
+          isSample: true,
+          bannerDismissed: false,
+          settings: {
+            theme: 'light',
+            palette: 'sage',
+            showPrayer: true,
+            pin: ''
+          },
+          habits,
+          days: sampleDays,
+          highlights: {
+            '2026-12': [
+              'Finished reading my November novel on a quiet Sunday afternoon',
+              'Started keeping my phone out of the bedroom at night',
+              'Long overdue catch-up call with my sister'
+            ]
+          },
+          monthReviews: {
+            '2026-12': 'December felt steadier once I stopped treating every habit as all-or-nothing. Protecting sleep made the biggest difference in my mood.'
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.habits)) {
+              if (!parsed.monthReviews) parsed.monthReviews = {};
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return createDefaultState();
+      }
+
+      let state = loadState();
+      let activeTab = 'today';
+      let viewYear = TODAY_YEAR;
+      let viewMonth = TODAY_MONTH;
+      let selectedDay = TODAY_DAY;
+      let journalDay = TODAY_DAY;
+      let journalSubMode = 'daily'; // 'daily' | 'review'
+      let insightsSubMode = 'monthly'; // 'monthly' | 'yearly'
+      let isPreviewMode = false;
+      let isFocusMode = false;
+      let showAllJournalDays = false;
+      let currentPromptIdx = 0;
+      let searchQuery = '';
+      let charts = { daily: null, sleepMood: null };
+      let pendingConfirmAction = null;
+      let onThisDayTarget = null;
+
+      function updateSyncUI(statusText, detailText = '') {
+        const btn = document.getElementById('btnSyncNow');
+        const hdrLabel = document.getElementById('headerSyncLabel');
+        const badge = document.getElementById('syncStatusBadge');
+        const detail = document.getElementById('syncDetailMsg');
+        const connected = !!(syncConfig && syncConfig.url);
+        if (btn) {
+          btn.classList.toggle('hidden', !connected);
+          btn.classList.toggle('flex', connected);
+        }
+        if (hdrLabel && statusText) hdrLabel.textContent = statusText;
+        if (badge) {
+          badge.textContent = connected ? (statusText || 'Connected') : 'Not connected';
+          badge.style.color = connected ? 'var(--accent)' : 'var(--text-faint)';
+        }
+        if (detail) {
+          if (detailText) {
+            detail.textContent = detailText;
+            detail.classList.remove('hidden');
+          } else {
+            detail.classList.add('hidden');
+          }
+        }
+      }
+
+      async function pushStateToCloud(silent = true) {
+        if (!syncConfig || !syncConfig.url || isSyncingNow) return;
+        isSyncingNow = true;
+        updateSyncUI('Saving...');
+        try {
+          const res = await fetch(syncConfig.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ token: syncConfig.secret || '', data: state })
+          });
+          const json = await res.json();
+          if (!json.ok) throw new Error(json.error || 'Sync failed');
+          updateSyncUI('Synced', 'Last saved to Google Sheets just now.');
+          if (!silent) showToast('Saved to Google Sheets');
+        } catch (err) {
+          updateSyncUI('Sync error', 'Could not save to Google Sheets. Check your Web App URL and deployment access.');
+          if (!silent) showToast('Could not save to Google Sheets');
+        } finally {
+          isSyncingNow = false;
+        }
+      }
+
+      async function pullStateFromCloud(silent = true) {
+        if (!syncConfig || !syncConfig.url || isSyncingNow) return;
+        isSyncingNow = true;
+        updateSyncUI('Syncing...');
+        try {
+          const sep = syncConfig.url.includes('?') ? '&' : '?';
+          const fetchUrl = syncConfig.url + sep + 'token=' + encodeURIComponent(syncConfig.secret || '') + '&t=' + Date.now();
+          const res = await fetch(fetchUrl);
+          const json = await res.json();
+          if (!json.ok) throw new Error(json.error || 'Sync failed');
+          if (json.empty || !json.data || !Array.isArray(json.data.habits)) {
+            isSyncingNow = false;
+            await pushStateToCloud(silent);
+            return;
+          }
+          if (!json.data.monthReviews) json.data.monthReviews = {};
+          state = json.data;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          applyTheme();
+          renderBanner();
+          renderActiveView();
+          updateSyncUI('Synced', 'Synced with Google Sheets.');
+          if (!silent) showToast('Synced with Google Sheets');
+        } catch (err) {
+          updateSyncUI('Sync error', 'Could not load from Google Sheets. Make sure Web App access is set to "Anyone".');
+          if (!silent) showToast('Could not reach Google Sheets');
+        } finally {
+          isSyncingNow = false;
+        }
+      }
+
+      function scheduleCloudPush() {
+        if (!syncConfig || !syncConfig.url) return;
+        updateSyncUI('Saving...');
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => pushStateToCloud(true), 1200);
+      }
+
+      function saveState(showStatus = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('Storage nearly full — try smaller photos or export a backup');
+        }
+        if (showStatus) {
+          const el = document.getElementById('saveStatusLabel');
+          if (el) el.textContent = 'Saved';
+        }
+        scheduleCloudPush();
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+
+      function getDayData(y, m, d) {
+        const k = dateKey(y, m, d);
+        if (!state.days[k]) {
+          state.days[k] = {
+            habits: {},
+            prayers: {},
+            sleep: null,
+            mood: null,
+            title: '',
+            journal: '',
+            tags: [],
+            photos: []
+          };
+        }
+        if (!state.days[k].photos) state.days[k].photos = [];
+        return state.days[k];
+      }
+
+      function peekDayData(y, m, d) {
+        return state.days[dateKey(y, m, d)] || null;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Safe lightweight Markdown renderer for Journal Preview & PDF Book
+      function renderSimpleMarkdown(md) {
+        if (!md || !md.trim()) return `<p style="color: var(--text-faint); font-style: italic;">Nothing written on this page yet.</p>`;
+        const lines = md.split('\n');
+        let html = '';
+        let inList = false;
+
+        function inlineFmt(s) {
+          let out = escapeHtml(s);
+          out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+          out = out.replace(/\*(.+?)\*/g, '<em>$1</em>');
+          return out;
+        }
+
+        lines.forEach(line => {
+          const trimmed = line.trim();
+          if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+            if (!inList) { html += '<ul>'; inList = true; }
+            html += `<li>${inlineFmt(trimmed.slice(2))}</li>`;
+            return;
+          }
+          if (inList) { html += '</ul>'; inList = false; }
+
+          if (!trimmed) return;
+          if (trimmed.startsWith('### ')) {
+            html += `<h3>${inlineFmt(trimmed.slice(4))}</h3>`;
+          } else if (trimmed.startsWith('## ')) {
+            html += `<h2>${inlineFmt(trimmed.slice(3))}</h2>`;
+          } else if (trimmed.startsWith('> ')) {
+            html += `<blockquote>${inlineFmt(trimmed.slice(2))}</blockquote>`;
+          } else {
+            html += `<p>${inlineFmt(trimmed)}</p>`;
+          }
+        });
+        if (inList) html += '</ul>';
+        return html;
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.settings.theme || 'light');
+        document.documentElement.setAttribute('data-palette', state.settings.palette || 'sage');
+
+        document.querySelectorAll('[data-set-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.setTheme === state.settings.theme);
+        });
+        document.querySelectorAll('[data-set-palette]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.setPalette === state.settings.palette);
+        });
+        document.getElementById('toggleShowPrayer').checked = !!state.settings.showPrayer;
+        document.getElementById('prayerCard').classList.toggle('hidden', !state.settings.showPrayer);
+        document.getElementById('monthPrayerSummaryCard').classList.toggle('hidden', !state.settings.showPrayer);
+        document.getElementById('pinStatusBadge').textContent = state.settings.pin ? 'PIN enabled' : 'No PIN (blur only)';
+      }
+
+      function renderBanner() {
+        const banner = document.getElementById('sampleBanner');
+        if (state.isSample && !state.bannerDismissed) banner.classList.remove('hidden');
+        else banner.classList.add('hidden');
+      }
+
+      function renderHeader() {
+        document.getElementById('headerMonthLabel').textContent = `${MONTH_NAMES[viewMonth].slice(0, 3)} ${viewYear}`;
+      }
+
+      function setFocusMode(enabled) {
+        isFocusMode = enabled;
+        document.body.classList.toggle('focus-mode', isFocusMode);
+        document.getElementById('focusModeLabel').textContent = isFocusMode ? 'Exit Focus' : 'Focus';
+      }
+
+      function switchTab(tab) {
+        if (isFocusMode && tab !== 'journal') setFocusMode(false);
+        activeTab = tab;
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        ['today', 'month', 'journal', 'insights'].forEach(id => {
+          document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tab);
+        });
+        renderActiveView();
+      }
+
+      function renderActiveView() {
+        renderHeader();
+        if (activeTab === 'today') renderTodayView();
+        else if (activeTab === 'month') renderMonthView();
+        else if (activeTab === 'journal') renderJournalView();
+        else if (activeTab === 'insights') renderInsightsView();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      /* ==================== TODAY VIEW ==================== */
+      function renderTodayView() {
+        const maxD = daysInMonth(viewYear, viewMonth);
+        if (selectedDay > maxD) selectedDay = maxD;
+        const dt = new Date(viewYear, viewMonth, selectedDay);
+        document.getElementById('todayWeekday').textContent = WEEKDAYS[dt.getDay()];
+        document.getElementById('todayFullDate').textContent = `${MONTH_NAMES[viewMonth]} ${selectedDay}, ${viewYear}`;
+
+        const data = getDayData(viewYear, viewMonth, selectedDay);
+        const habitList = document.getElementById('todayHabitList');
+        habitList.innerHTML = '';
+
+        let scheduledActive = 0;
+        let completedScheduled = 0;
+        let skippedCount = 0;
+
+        if (state.habits.length === 0) {
+          habitList.innerHTML = `<p class="text-xs py-2" style="color: var(--text-muted);">No habits yet. Click Manage to add your first habit.</p>`;
+        } else {
+          const scheduledHabits = [];
+          const offDayHabits = [];
+
+          state.habits.forEach(h => {
+            const sched = isScheduledForDay(h, viewYear, viewMonth, selectedDay);
+            const st = getHabitStatus(data, h.id);
+            if (sched) {
+              scheduledHabits.push(h);
+              if (st === 'skipped') skippedCount++;
+              else {
+                scheduledActive++;
+                if (st === 'done') completedScheduled++;
+              }
+            } else {
+              offDayHabits.push(h);
+            }
+          });
+
+          // Group scheduled habits by time of day
+          TIME_GROUPS.forEach(group => {
+            const items = scheduledHabits.filter(h => (h.timeOfDay || 'anytime') === group.key);
+            if (items.length === 0) return;
+
+            const section = document.createElement('div');
+            section.className = 'space-y-2';
+            section.innerHTML = `
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-1" style="color: var(--text-faint);">
+                <i data-lucide="${group.icon}" class="w-3.5 h-3.5"></i>
+                <span>${group.label}</span>
+              </div>
+            `;
+            items.forEach(h => section.appendChild(buildHabitRow(h, data, false)));
+            habitList.appendChild(section);
+          });
+
+          // Off-day habits tucked softly below
+          if (offDayHabits.length > 0) {
+            const offSec = document.createElement('div');
+            offSec.className = 'space-y-2 pt-2 border-t';
+            offSec.style.borderColor = 'var(--border-soft)';
+            offSec.innerHTML = `<p class="text-[11px] font-semibold uppercase tracking-wider px-1" style="color: var(--text-faint);">Not scheduled today</p>`;
+            offDayHabits.forEach(h => offSec.appendChild(buildHabitRow(h, data, true)));
+            habitList.appendChild(offSec);
+          }
+        }
+
+        const pct = scheduledActive > 0 ? Math.round((completedScheduled / scheduledActive) * 100) : (skippedCount > 0 ? 100 : 0);
+        const restNote = skippedCount > 0 ? ` · ${skippedCount} rest` : '';
+        document.getElementById('todayHabitProgressText').textContent = `${completedScheduled} of ${scheduledActive} scheduled completed${restNote}`;
+        document.getElementById('todayHabitProgressBar').style.width = `${pct}%`;
+
+        // 5 Daily Prayers
+        const prayerContainer = document.getElementById('prayerButtons');
+        prayerContainer.innerHTML = '';
+        let prayerCount = 0;
+        PRAYERS.forEach(p => {
+          const active = !!data.prayers[p.key];
+          if (active) prayerCount++;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.title = p.name;
+          b.className = `pill-toggle py-2.5 rounded-xl text-xs font-semibold flex flex-col items-center gap-0.5 ${active ? 'active' : ''}`;
+          b.innerHTML = `<span>${p.key}</span><span class="text-[10px] font-normal opacity-80">${p.name}</span>`;
+          b.addEventListener('click', () => {
+            data.prayers[p.key] = !data.prayers[p.key];
+            saveState(false);
+            renderTodayView();
+          });
+          prayerContainer.appendChild(b);
+        });
+        document.getElementById('prayerCountLabel').textContent = `${prayerCount} / ${PRAYERS.length}`;
+
+        // Sleep slider
+        const sleepSlider = document.getElementById('sleepSlider');
+        const sleepLabel = document.getElementById('sleepValueLabel');
+        if (data.sleep !== null && data.sleep !== undefined) {
+          sleepSlider.value = data.sleep;
+          sleepLabel.textContent = `${data.sleep} hrs`;
+        } else {
+          sleepSlider.value = 7.5;
+          sleepLabel.textContent = 'Not logged';
+        }
+
+        // Mood 1–10
+        const moodScale = document.getElementById('moodScale');
+        moodScale.innerHTML = '';
+        document.getElementById('moodValueLabel').textContent = data.mood ? `${data.mood} · ${MOOD_WORDS[data.mood]}` : 'Not logged';
+        for (let i = 1; i <= 10; i++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `pill-toggle h-8 rounded-lg text-xs font-medium ${data.mood === i ? 'active' : ''}`;
+          b.textContent = i;
+          b.title = `${i} — ${MOOD_WORDS[i]}`;
+          b.addEventListener('click', () => {
+            data.mood = (data.mood === i) ? null : i;
+            saveState(false);
+            renderTodayView();
+          });
+          moodScale.appendChild(b);
+        }
+
+        // Journal Preview Bridge
+        const previewEl = document.getElementById('todayJournalPreview');
+        const previewBtn = document.getElementById('btnOpenDayInJournal');
+        const snippet = (data.title && data.title.trim()) || (data.journal && data.journal.trim().split('\n')[0]) || '';
+        if (snippet) {
+          previewEl.textContent = snippet;
+          previewEl.style.color = 'var(--text-main)';
+          previewBtn.innerHTML = `<i data-lucide="book-open" class="w-3.5 h-3.5"></i> Open Page`;
+        } else {
+          previewEl.textContent = 'No entry written for this day yet.';
+          previewEl.style.color = 'var(--text-muted)';
+          previewBtn.innerHTML = `<i data-lucide="feather" class="w-3.5 h-3.5"></i> Write`;
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function buildHabitRow(h, data, isOffDay) {
+        const st = getHabitStatus(data, h.id);
+        const done = st === 'done';
+        const skipped = st === 'skipped';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'flex items-center gap-1.5';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flex-1 flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border text-left transition min-w-0';
+        btn.style.borderColor = done ? 'var(--accent)' : skipped ? 'var(--rest-text)' : 'var(--border-soft)';
+        btn.style.backgroundColor = done ? 'var(--accent-soft)' : skipped ? 'var(--rest-bg)' : 'var(--bg-card)';
+        if (isOffDay && !done) btn.style.opacity = '0.7';
+
+        btn.innerHTML = `
+          <span class="flex items-center gap-3 min-w-0">
+            <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition" style="background-color: ${done ? 'var(--accent)' : skipped ? 'var(--rest-text)' : 'transparent'}; border-color: ${done ? 'var(--accent)' : skipped ? 'var(--rest-text)' : 'var(--border-soft)'}; color: #fff;">
+              ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : skipped ? '<i data-lucide="minus" class="w-3.5 h-3.5"></i>' : ''}
+            </span>
+            <span class="text-sm truncate ${done ? 'font-medium' : skipped ? 'italic' : ''}" style="color: ${done ? 'var(--accent-strong)' : skipped ? 'var(--rest-text)' : 'var(--text-main)'};">${escapeHtml(h.name)}</span>
+          </span>
+          ${skipped ? `<span class="text-[10px] font-medium uppercase tracking-wider shrink-0" style="color: var(--rest-text);">Rest</span>` : ''}
+        `;
+        btn.addEventListener('click', () => {
+          data.habits[h.id] = done ? null : 'done';
+          saveState(false);
+          renderTodayView();
+        });
+
+        const skipBtn = document.createElement('button');
+        skipBtn.type = 'button';
+        skipBtn.title = skipped ? 'Clear rest day' : 'Mark as Rest / Skipped';
+        skipBtn.className = 'p-2.5 rounded-xl border hover:opacity-80 transition shrink-0';
+        skipBtn.style.borderColor = skipped ? 'var(--rest-text)' : 'var(--border-soft)';
+        skipBtn.style.backgroundColor = skipped ? 'var(--rest-bg)' : 'var(--bg-card)';
+        skipBtn.style.color = skipped ? 'var(--rest-text)' : 'var(--text-faint)';
+        skipBtn.innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5"></i>`;
+        skipBtn.addEventListener('click', () => {
+          data.habits[h.id] = skipped ? null : 'skipped';
+          saveState(false);
+          renderTodayView();
+        });
+
+        wrap.appendChild(btn);
+        if (!isOffDay) wrap.appendChild(skipBtn);
+        return wrap;
+      }
+
+      /* ==================== MONTH GRID VIEW ==================== */
+      function renderMonthView() {
+        const totalDays = daysInMonth(viewYear, viewMonth);
+        document.getElementById('monthGridTitle').textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+
+        const headerRow = document.getElementById('monthGridHeaderRow');
+        headerRow.innerHTML = `<th class="py-2 pr-4 text-xs font-semibold uppercase tracking-wider min-w-[165px] sticky left-0 z-10" style="background-color: var(--bg-card); color: var(--text-muted);">Habit</th>`;
+        for (let d = 1; d <= totalDays; d++) {
+          const wd = SHORT_WEEKDAYS[new Date(viewYear, viewMonth, d).getDay()];
+          const isToday = (viewYear === TODAY_YEAR && viewMonth === TODAY_MONTH && d === TODAY_DAY);
+          const th = document.createElement('th');
+          th.className = 'px-0.5 py-1.5 text-center';
+          th.innerHTML = `
+            <button data-jump-day="${d}" class="flex flex-col items-center justify-center w-6 rounded-md py-0.5 transition hover:opacity-75" style="${isToday ? 'background-color: var(--accent-soft); color: var(--accent-strong); font-weight: 700;' : 'color: var(--text-muted);'}">
+              <span class="text-[9px] uppercase">${wd}</span>
+              <span class="text-[11px]">${d}</span>
+            </button>
+          `;
+          headerRow.appendChild(th);
+        }
+        headerRow.innerHTML += `<th class="pl-4 py-2 text-xs font-semibold uppercase tracking-wider text-right min-w-[82px]" style="color: var(--text-muted);">Rhythm</th>`;
+
+        headerRow.querySelectorAll('[data-jump-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedDay = Number(btn.dataset.jumpDay);
+            switchTab('today');
+          });
+        });
+
+        const tbody = document.getElementById('monthGridBody');
+        tbody.innerHTML = '';
+
+        state.habits.forEach(h => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-t';
+          tr.style.borderColor = 'var(--border-soft)';
+          let doneCount = 0;
+          let expectedCount = 0;
+
+          const nameTd = document.createElement('td');
+          nameTd.className = 'py-2.5 pr-4 sticky left-0 z-10';
+          nameTd.style.backgroundColor = 'var(--bg-card)';
+          nameTd.innerHTML = `
+            <div class="text-xs sm:text-sm font-medium leading-tight">${escapeHtml(h.name)}</div>
+            <div class="text-[10px]" style="color: var(--text-faint);">${SCHEDULE_LABELS[h.schedule || 'daily']}</div>
+          `;
+          tr.appendChild(nameTd);
+
+          for (let d = 1; d <= totalDays; d++) {
+            const sched = isScheduledForDay(h, viewYear, viewMonth, d);
+            const dayObj = peekDayData(viewYear, viewMonth, d);
+            const st = getHabitStatus(dayObj, h.id);
+            if (st === 'done') doneCount++;
+            if (sched && st !== 'skipped') expectedCount++;
+
+            const td = document.createElement('td');
+            td.className = 'px-0.5 py-2 text-center';
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = `habit-cell ${st === 'done' ? 'done' : st === 'skipped' ? 'skipped' : (!sched ? 'unscheduled' : '')}`;
+            cell.textContent = st === 'skipped' ? '–' : '';
+            cell.title = `${h.name} — ${MONTH_NAMES[viewMonth].slice(0, 3)} ${d}${st ? ` (${st})` : ''}`;
+            cell.addEventListener('click', () => {
+              const target = getDayData(viewYear, viewMonth, d);
+              const cur = getHabitStatus(target, h.id);
+              // Cycle: null -> done -> skipped -> null
+              target.habits[h.id] = cur === null ? 'done' : cur === 'done' ? 'skipped' : null;
+              saveState(false);
+              renderMonthView();
+            });
+            td.appendChild(cell);
+            tr.appendChild(td);
+          }
+
+          const pct = expectedCount > 0 ? Math.min(100, Math.round((doneCount / expectedCount) * 100)) : 0;
+          const statTd = document.createElement('td');
+          statTd.className = 'pl-4 py-2 text-right text-xs whitespace-nowrap';
+          statTd.innerHTML = `<span class="font-semibold">${doneCount}/${expectedCount}</span> <span style="color: var(--text-faint);">(${pct}%)</span>`;
+          tr.appendChild(statTd);
+          tbody.appendChild(tr);
+        });
+
+        // Prayer Consistency bars (5 daily prayers)
+        if (state.settings.showPrayer) {
+          const barsEl = document.getElementById('monthPrayerBars');
+          barsEl.innerHTML = '';
+          let totalPrayers = 0;
+          PRAYERS.forEach(p => {
+            let c = 0;
+            for (let d = 1; d <= totalDays; d++) {
+              const dayObj = peekDayData(viewYear, viewMonth, d);
+              if (dayObj && dayObj.prayers && dayObj.prayers[p.key]) c++;
+            }
+            totalPrayers += c;
+            const pct = Math.round((c / totalDays) * 100);
+            const row = document.createElement('div');
+            row.className = 'space-y-1';
+            row.innerHTML = `
+              <div class="flex justify-between text-xs">
+                <span class="font-medium">${p.name}</span>
+                <span style="color: var(--text-muted);">${c} days (${pct}%)</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+                <div class="h-full rounded-full" style="width: ${pct}%; background-color: var(--accent);"></div>
+              </div>
+            `;
+            barsEl.appendChild(row);
+          });
+          document.getElementById('monthPrayerTotal').textContent = `${totalPrayers} logged`;
+        }
+
+        renderHighlightsList('monthHighlightsQuickList');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderHighlightsList(containerId) {
+        const mk = monthKey(viewYear, viewMonth);
+        const list = state.highlights[mk] || [];
+        const el = document.getElementById(containerId);
+        el.innerHTML = '';
+        if (list.length === 0) {
+          el.innerHTML = `<p class="text-xs italic py-1" style="color: var(--text-faint);">No highlights recorded for ${MONTH_NAMES[viewMonth]} yet.</p>`;
+          return;
+        }
+        list.forEach((text, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-start justify-between gap-2 px-3 py-2 rounded-lg subtle-box text-xs sm:text-sm';
+          row.innerHTML = `
+            <span class="font-serif-editorial">${escapeHtml(text)}</span>
+            <button data-del-hl="${idx}" class="p-0.5 opacity-50 hover:opacity-100 shrink-0" aria-label="Remove highlight">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          `;
+          row.querySelector('[data-del-hl]').addEventListener('click', () => {
+            state.highlights[mk].splice(idx, 1);
+            saveState(false);
+            renderActiveView();
+          });
+          el.appendChild(row);
+        });
+      }
+
+      /* ==================== DEDICATED JOURNAL NOTEBOOK VIEW ==================== */
+      function renderJournalView() {
+        const totalDays = daysInMonth(viewYear, viewMonth);
+        if (journalDay > totalDays) journalDay = totalDays;
+        document.getElementById('journalViewTitle').textContent = `${MONTH_NAMES[viewMonth]} ${viewYear} Journal`;
+
+        document.getElementById('btnSubDailyPages').classList.toggle('active', journalSubMode === 'daily');
+        document.getElementById('btnSubMonthlyReview').classList.toggle('active', journalSubMode === 'review');
+        document.getElementById('journalDailyPane').classList.toggle('hidden', journalSubMode !== 'daily');
+        document.getElementById('journalReviewPane').classList.toggle('hidden', journalSubMode !== 'review');
+
+        renderHighlightsList('journalHighlightsList');
+        renderOnThisDayCard();
+        renderJournalSidebar(totalDays);
+
+        if (journalSubMode === 'daily') renderJournalEditor();
+        else renderMonthlyReviewPane();
+      }
+
+      function renderOnThisDayCard() {
+        const card = document.getElementById('onThisDayCard');
+        // Look for same day number in previous year or previous month
+        const candidates = [
+          { y: viewYear - 1, m: viewMonth, d: journalDay, label: '1 year ago' },
+          { y: viewMonth === 0 ? viewYear - 1 : viewYear, m: viewMonth === 0 ? 11 : viewMonth - 1, d: journalDay, label: '1 month ago' }
+        ];
+        let found = null;
+        for (const c of candidates) {
+          if (c.d > daysInMonth(c.y, c.m)) continue;
+          const obj = peekDayData(c.y, c.m, c.d);
+          if (obj && ((obj.title && obj.title.trim()) || (obj.journal && obj.journal.trim()))) {
+            found = { ...c, obj };
+            break;
+          }
+        }
+        onThisDayTarget = found;
+        if (!found) {
+          card.classList.add('hidden');
+          return;
+        }
+        card.classList.remove('hidden');
+        document.getElementById('onThisDayAgo').textContent = found.label;
+        document.getElementById('onThisDayTitle').textContent = found.obj.title || `${MONTH_NAMES[found.m]} ${found.d}, ${found.y}`;
+        document.getElementById('onThisDaySnippet').textContent = found.obj.journal || '';
+      }
+
+      function renderJournalSidebar(totalDays) {
+        const sidebar = document.getElementById('journalSidebarList');
+        sidebar.innerHTML = '';
+        const q = searchQuery.trim().toLowerCase();
+        let writtenCount = 0;
+        const rowsToShow = [];
+
+        for (let d = totalDays; d >= 1; d--) {
+          const obj = peekDayData(viewYear, viewMonth, d);
+          const title = (obj && obj.title ? obj.title.trim() : '');
+          const body = (obj && obj.journal ? obj.journal.trim() : '');
+          const photos = (obj && obj.photos) ? obj.photos.length : 0;
+          const hasEntry = !!(title || body || photos > 0);
+          if (hasEntry) writtenCount++;
+
+          if (q) {
+            const hay = `${title} ${body} ${((obj && obj.tags) || []).map(t => '#' + t).join(' ')} ${MONTH_NAMES[viewMonth]} ${d}`.toLowerCase();
+            if (!hay.includes(q)) continue;
+          } else if (!showAllJournalDays && !hasEntry && d !== journalDay) {
+            continue;
+          }
+          rowsToShow.push({ d, title, body, photos, hasEntry });
+        }
+
+        document.getElementById('journalEntriesCount').textContent = `${writtenCount} ${writtenCount === 1 ? 'entry' : 'entries'} this month`;
+        document.getElementById('btnToggleShowAllDays').textContent = showAllJournalDays ? 'Written only' : 'Show all days';
+
+        if (rowsToShow.length === 0) {
+          sidebar.innerHTML = `<p class="text-xs italic px-2 py-4 text-center" style="color: var(--text-faint);">No matching entries.</p>`;
+          return;
+        }
+
+        rowsToShow.forEach(({ d, title, body, photos, hasEntry }) => {
+          const dt = new Date(viewYear, viewMonth, d);
+          const isSelected = journalSubMode === 'daily' && d === journalDay;
+          const preview = title || (body ? body.replace(/[#>*\-]+/g, '').trim().split('\n')[0] : (photos ? 'Photo memory' : 'Blank page'));
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `entry-row w-full text-left px-3 py-2.5 rounded-xl flex items-start gap-3 ${isSelected ? 'active' : ''}`;
+          btn.innerHTML = `
+            <div class="w-9 shrink-0 text-center pt-0.5">
+              <div class="text-[10px] uppercase font-medium" style="color: var(--text-faint);">${SHORT_WEEKDAYS[dt.getDay()]}</div>
+              <div class="font-serif-editorial text-base font-semibold leading-tight" style="color: ${isSelected ? 'var(--accent-strong)' : 'var(--text-main)'};">${d}</div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-serif-editorial truncate ${hasEntry ? 'font-medium' : 'italic'}" style="color: ${hasEntry ? 'var(--text-main)' : 'var(--text-faint)'};">${escapeHtml(preview)}</p>
+              ${body && title ? `<p class="text-xs truncate mt-0.5" style="color: var(--text-muted);">${escapeHtml(body.replace(/\n+/g, ' '))}</p>` : ''}
+            </div>
+            ${photos ? `<i data-lucide="image" class="w-3.5 h-3.5 shrink-0 mt-1 opacity-60"></i>` : ''}
+          `;
+          btn.addEventListener('click', () => {
+            journalSubMode = 'daily';
+            journalDay = d;
+            renderJournalView();
+            if (window.lucide) lucide.createIcons();
+          });
+          sidebar.appendChild(btn);
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderJournalEditor() {
+        const dt = new Date(viewYear, viewMonth, journalDay);
+        document.getElementById('journalPageWeekday').textContent = WEEKDAYS[dt.getDay()];
+        document.getElementById('journalPageDate').textContent = `${MONTH_NAMES[viewMonth]} ${journalDay}, ${viewYear}`;
+
+        const data = getDayData(viewYear, viewMonth, journalDay);
+        document.getElementById('inputJournalTitle').value = data.title || '';
+        document.getElementById('inputJournalBody').value = data.journal || '';
+        updateWordCount(data.journal || '');
+        document.getElementById('promptText').textContent = `"${PROMPTS[currentPromptIdx]}"`;
+
+        // Write vs Preview toggle
+        const ta = document.getElementById('inputJournalBody');
+        const pv = document.getElementById('journalPreviewPane');
+        const fmtBar = document.getElementById('formattingBar');
+        document.getElementById('btnTogglePreview').textContent = isPreviewMode ? 'Edit' : 'Preview';
+        if (isPreviewMode) {
+          ta.classList.add('hidden');
+          fmtBar.classList.add('hidden');
+          pv.classList.remove('hidden');
+          pv.innerHTML = renderSimpleMarkdown(data.journal || '');
+        } else {
+          ta.classList.remove('hidden');
+          fmtBar.classList.remove('hidden');
+          pv.classList.add('hidden');
+        }
+
+        // Photos strip
+        const strip = document.getElementById('journalPhotosStrip');
+        strip.innerHTML = '';
+        if (data.photos && data.photos.length > 0) {
+          strip.classList.remove('hidden');
+          strip.classList.add('flex');
+          data.photos.forEach((src, idx) => {
+            const box = document.createElement('div');
+            box.className = 'relative group';
+            box.innerHTML = `
+              <img src="${src}" alt="Journal keepsake" class="h-24 w-24 sm:h-28 sm:w-28 object-cover rounded-xl border cursor-pointer" style="border-color: var(--border-soft);" />
+              <button data-rm-photo="${idx}" type="button" class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition" aria-label="Remove photo">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            `;
+            box.querySelector('img').addEventListener('click', () => {
+              document.getElementById('lightboxImg').src = src;
+              const lb = document.getElementById('photoLightbox');
+              lb.classList.remove('hidden');
+              lb.classList.add('flex');
+            });
+            box.querySelector('[data-rm-photo]').addEventListener('click', (e) => {
+              e.stopPropagation();
+              data.photos.splice(idx, 1);
+              saveState();
+              renderJournalEditor();
+              renderJournalSidebar(daysInMonth(viewYear, viewMonth));
+              if (window.lucide) lucide.createIcons();
+            });
+            strip.appendChild(box);
+          });
+        } else {
+          strip.classList.add('hidden');
+          strip.classList.remove('flex');
+        }
+
+        // Tags drawer
+        const tagsDrawer = document.getElementById('tagsDrawer');
+        tagsDrawer.innerHTML = '';
+        const activeTags = data.tags || [];
+        document.getElementById('activeTagsBtnLabel').textContent = activeTags.length ? `Tags (${activeTags.length})` : 'Tags';
+
+        AVAILABLE_TAGS.forEach(tag => {
+          const active = activeTags.includes(tag);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `pill-toggle px-2.5 py-1 rounded-full text-xs ${active ? 'active' : ''}`;
+          b.textContent = `#${tag}`;
+          b.addEventListener('click', () => {
+            if (!data.tags) data.tags = [];
+            if (data.tags.includes(tag)) data.tags = data.tags.filter(t => t !== tag);
+            else data.tags.push(tag);
+            saveState();
+            renderJournalEditor();
+          });
+          tagsDrawer.appendChild(b);
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderMonthlyReviewPane() {
+        const mk = monthKey(viewYear, viewMonth);
+        const totalDays = daysInMonth(viewYear, viewMonth);
+        document.getElementById('reviewMonthHeading').textContent = `${MONTH_NAMES[viewMonth]} ${viewYear} Review`;
+
+        let sleepSum = 0, sleepN = 0, moodSum = 0, moodN = 0, pages = 0;
+        for (let d = 1; d <= totalDays; d++) {
+          const obj = peekDayData(viewYear, viewMonth, d);
+          if (!obj) continue;
+          if (obj.sleep != null) { sleepSum += obj.sleep; sleepN++; }
+          if (obj.mood != null) { moodSum += obj.mood; moodN++; }
+          if ((obj.title && obj.title.trim()) || (obj.journal && obj.journal.trim())) pages++;
+        }
+
+        document.getElementById('reviewStatsRow').innerHTML = `
+          <div class="p-3.5 rounded-xl subtle-box">
+            <p class="text-[11px]" style="color: var(--text-muted);">Pages Written</p>
+            <p class="font-serif-editorial text-xl font-semibold mt-0.5">${pages}</p>
+          </div>
+          <div class="p-3.5 rounded-xl subtle-box">
+            <p class="text-[11px]" style="color: var(--text-muted);">Avg. Sleep</p>
+            <p class="font-serif-editorial text-xl font-semibold mt-0.5">${sleepN ? (sleepSum / sleepN).toFixed(1) + 'h' : '—'}</p>
+          </div>
+          <div class="p-3.5 rounded-xl subtle-box">
+            <p class="text-[11px]" style="color: var(--text-muted);">Avg. Mood</p>
+            <p class="font-serif-editorial text-xl font-semibold mt-0.5">${moodN ? (moodSum / moodN).toFixed(1) + '/10' : '—'}</p>
+          </div>
+        `;
+
+        const hls = state.highlights[mk] || [];
+        const hlContainer = document.getElementById('reviewHighlightsSummary');
+        if (hls.length === 0) {
+          hlContainer.innerHTML = `<p class="text-xs italic" style="color: var(--text-faint);">Add highlights in the sidebar to see them collected here.</p>`;
+        } else {
+          hlContainer.innerHTML = hls.map(h => `<div class="px-3.5 py-2 rounded-lg subtle-box font-serif-editorial text-sm">• ${escapeHtml(h)}</div>`).join('');
+        }
+
+        document.getElementById('inputMonthReflection').value = state.monthReviews[mk] || '';
+      }
+
+      function updateWordCount(text) {
+        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+        document.getElementById('wordCountLabel').textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+      }
+
+      /* ==================== INSIGHTS VIEW (MONTHLY + YEARLY) ==================== */
+      function renderInsightsView() {
+        document.getElementById('btnInsightsMonthly').classList.toggle('active', insightsSubMode === 'monthly');
+        document.getElementById('btnInsightsYearly').classList.toggle('active', insightsSubMode === 'yearly');
+        document.getElementById('insightsMonthlyPane').classList.toggle('hidden', insightsSubMode !== 'monthly');
+        document.getElementById('insightsYearlyPane').classList.toggle('hidden', insightsSubMode !== 'yearly');
+
+        if (insightsSubMode === 'monthly') renderMonthlyInsights();
+        else renderYearlyInsights();
+      }
+
+      function renderMonthlyInsights() {
+        const totalDays = daysInMonth(viewYear, viewMonth);
+        document.getElementById('insightsTitle').textContent = `${MONTH_NAMES[viewMonth]} ${viewYear} Overview`;
+
+        const labels = [];
+        const dailyHabitPct = [];
+        const sleepSeries = [];
+        const moodSeries = [];
+
+        let totalDone = 0;
+        let totalExpectedOnActiveDays = 0;
+        let activeDaysForHabits = 0;
+        let sleepSum = 0, sleepCount = 0;
+        let moodSum = 0, moodCount = 0;
+        let journalEntries = 0, wordTotal = 0;
+
+        const habitStats = {};
+        state.habits.forEach(h => habitStats[h.id] = { done: 0, expected: 0 });
+
+        for (let d = 1; d <= totalDays; d++) {
+          labels.push(String(d));
+          const obj = peekDayData(viewYear, viewMonth, d);
+          let dayDone = 0;
+          let dayExpected = 0;
+
+          state.habits.forEach(h => {
+            const sched = isScheduledForDay(h, viewYear, viewMonth, d);
+            const st = getHabitStatus(obj, h.id);
+            if (sched && st !== 'skipped') {
+              dayExpected++;
+              habitStats[h.id].expected++;
+            }
+            if (st === 'done') {
+              dayDone++;
+              habitStats[h.id].done++;
+            }
+          });
+
+          if (dayDone > 0) {
+            activeDaysForHabits++;
+            totalDone += dayDone;
+            totalExpectedOnActiveDays += Math.max(dayExpected, dayDone);
+          }
+
+          if (obj) {
+            if (obj.sleep != null) { sleepSeries.push(obj.sleep); sleepSum += obj.sleep; sleepCount++; }
+            else sleepSeries.push(null);
+
+            if (obj.mood != null) { moodSeries.push(obj.mood); moodSum += obj.mood; moodCount++; }
+            else moodSeries.push(null);
+
+            const combined = `${obj.title || ''} ${obj.journal || ''}`.trim();
+            if (combined) {
+              journalEntries++;
+              wordTotal += combined.split(/\s+/).length;
+            }
+          } else {
+            sleepSeries.push(null);
+            moodSeries.push(null);
+          }
+          dailyHabitPct.push(dayExpected > 0 ? Math.min(100, Math.round((dayDone / dayExpected) * 100)) : 0);
+        }
+
+        const avgHabitPct = totalExpectedOnActiveDays > 0 ? Math.min(100, Math.round((totalDone / totalExpectedOnActiveDays) * 100)) : 0;
+
+        document.getElementById('statHabitRate').textContent = `${avgHabitPct}%`;
+        document.getElementById('statHabitSub').textContent = `${totalDone} checks across ${activeDaysForHabits} active days`;
+        document.getElementById('statAvgSleep').textContent = sleepCount ? `${(sleepSum / sleepCount).toFixed(1)}h` : '—';
+        document.getElementById('statSleepSub').textContent = `${sleepCount} ${sleepCount === 1 ? 'night' : 'nights'} logged`;
+        document.getElementById('statAvgMood').textContent = moodCount ? `${(moodSum / moodCount).toFixed(1)}` : '—';
+        document.getElementById('statJournalCount').textContent = String(journalEntries);
+        document.getElementById('statWordTotal').textContent = `${wordTotal.toLocaleString()} words written`;
+
+        const breakdownEl = document.getElementById('insightsHabitBreakdown');
+        breakdownEl.innerHTML = '';
+        const sortedHabits = [...state.habits].sort((a, b) => {
+          const pa = habitStats[a.id].expected ? habitStats[a.id].done / habitStats[a.id].expected : 0;
+          const pb = habitStats[b.id].expected ? habitStats[b.id].done / habitStats[b.id].expected : 0;
+          return pb - pa;
+        });
+
+        if (sortedHabits.length === 0) {
+          breakdownEl.innerHTML = `<p class="text-xs" style="color: var(--text-muted);">Add habits to see consistency insights.</p>`;
+        } else {
+          sortedHabits.forEach(h => {
+            const st = habitStats[h.id];
+            const pct = st.expected > 0 ? Math.min(100, Math.round((st.done / st.expected) * 100)) : 0;
+            const div = document.createElement('div');
+            div.className = 'space-y-1';
+            div.innerHTML = `
+              <div class="flex justify-between text-xs sm:text-sm">
+                <span class="font-medium truncate pr-2">${escapeHtml(h.name)}</span>
+                <span class="shrink-0" style="color: var(--text-muted);">${st.done} / ${st.expected} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-subtle);">
+                <div class="h-full rounded-full" style="width: ${pct}%; background-color: var(--accent);"></div>
+              </div>
+            `;
+            breakdownEl.appendChild(div);
+          });
+        }
+
+        if (typeof Chart === 'undefined') return;
+        const styles = getComputedStyle(document.documentElement);
+        const accent = styles.getPropertyValue('--accent').trim() || '#4E7262';
+        const warmColor = styles.getPropertyValue('--warm').trim() || '#C47A53';
+        const gridColor = styles.getPropertyValue('--border-soft').trim() || '#E5DFD5';
+        const tickColor = styles.getPropertyValue('--text-muted').trim() || '#6E675F';
+
+        Object.keys(charts).forEach(k => {
+          if (charts[k]) { charts[k].destroy(); charts[k] = null; }
+        });
+
+        const baseOpts = {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor, boxWidth: 10, font: { size: 11 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 10 }, maxTicksLimit: 11 } },
+            y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 } } }
+          }
+        };
+
+        charts.daily = new Chart(document.getElementById('chartDailyHabits'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Completed %',
+              data: dailyHabitPct,
+              borderColor: accent,
+              backgroundColor: accent + '26',
+              fill: true,
+              tension: 0.35,
+              pointRadius: 2.5
+            }]
+          },
+          options: {
+            ...baseOpts,
+            plugins: { legend: { display: false } },
+            scales: { ...baseOpts.scales, y: { ...baseOpts.scales.y, min: 0, max: 100 } }
+          }
+        });
+
+        charts.sleepMood = new Chart(document.getElementById('chartSleepMood'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Sleep (hrs)', data: sleepSeries, borderColor: accent, backgroundColor: accent, tension: 0.35, spanGaps: true, pointRadius: 3 },
+              { label: 'Mood (1–10)', data: moodSeries, borderColor: warmColor, backgroundColor: warmColor, borderDash: [4, 3], tension: 0.35, spanGaps: true, pointRadius: 3 }
+            ]
+          },
+          options: {
+            ...baseOpts,
+            scales: { ...baseOpts.scales, y: { ...baseOpts.scales.y, min: 0, max: 11 } }
+          }
+        });
+      }
+
+      function renderYearlyInsights() {
+        document.getElementById('insightsTitle').textContent = `${viewYear} Yearly Overview`;
+        document.getElementById('yearlyHeatmapTitle').textContent = `${viewYear} Year in Pixels`;
+        document.getElementById('yearlyYearLabel').textContent = String(viewYear);
+
+        const select = document.getElementById('selectYearlyMetric');
+        const prevVal = select.value || 'mood';
+        select.innerHTML = `
+          <option value="mood">Daily Mood</option>
+          <option value="prayers">Daily Prayers (0–5)</option>
+          ${state.habits.map(h => `<option value="habit:${h.id}">Habit: ${escapeHtml(h.name)}</option>`).join('')}
+        `;
+        if ([...select.options].some(o => o.value === prevVal)) select.value = prevVal;
+        const metric = select.value;
+
+        const grid = document.getElementById('yearlyHeatmapGrid');
+        grid.innerHTML = '';
+
+        // Day number header
+        const headRow = document.createElement('div');
+        headRow.className = 'flex items-center gap-1';
+        headRow.innerHTML = `<span class="w-10 text-[10px]" style="color: var(--text-faint);"></span>`;
+        for (let d = 1; d <= 31; d++) {
+          headRow.innerHTML += `<span class="w-[14px] text-center text-[9px]" style="color: var(--text-faint);">${d % 5 === 0 || d === 1 ? d : ''}</span>`;
+        }
+        grid.appendChild(headRow);
+
+        for (let m = 0; m < 12; m++) {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-1';
+          row.innerHTML = `<span class="w-10 text-[11px] font-medium" style="color: var(--text-muted);">${MONTH_NAMES[m].slice(0, 3)}</span>`;
+          const maxD = daysInMonth(viewYear, m);
+
+          for (let d = 1; d <= 31; d++) {
+            if (d > maxD) {
+              row.innerHTML += `<span class="w-[14px] h-[14px]"></span>`;
+              continue;
+            }
+            const obj = peekDayData(viewYear, m, d);
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.className = 'year-cell';
+            let tip = `${MONTH_NAMES[m].slice(0, 3)} ${d}, ${viewYear}`;
+
+            if (metric === 'mood' && obj && obj.mood != null) {
+              const alpha = Math.max(0.2, obj.mood / 10);
+              cell.style.backgroundColor = 'var(--accent)';
+              cell.style.borderColor = 'var(--accent)';
+              cell.style.opacity = String(alpha);
+              tip += ` — Mood ${obj.mood}/10`;
+            } else if (metric === 'prayers' && obj && obj.prayers) {
+              const cnt = PRAYERS.filter(p => obj.prayers[p.key]).length;
+              if (cnt > 0) {
+                cell.style.backgroundColor = 'var(--accent)';
+                cell.style.borderColor = 'var(--accent)';
+                cell.style.opacity = String(0.25 + (cnt / 5) * 0.75);
+                tip += ` — ${cnt}/5 prayers`;
+              }
+            } else if (metric.startsWith('habit:')) {
+              const hid = metric.slice(6);
+              const st = getHabitStatus(obj, hid);
+              if (st === 'done') {
+                cell.style.backgroundColor = 'var(--accent)';
+                cell.style.borderColor = 'var(--accent)';
+                tip += ' — Completed';
+              } else if (st === 'skipped') {
+                cell.style.backgroundColor = 'var(--rest-bg)';
+                cell.style.borderColor = 'var(--rest-text)';
+                tip += ' — Rest day';
+              }
+            }
+
+            cell.title = tip;
+            cell.addEventListener('click', () => {
+              viewMonth = m;
+              selectedDay = d;
+              journalDay = d;
+              switchTab('today');
+            });
+            row.appendChild(cell);
+          }
+          grid.appendChild(row);
+        }
+
+        document.getElementById('yearlyLegend').innerHTML = metric.startsWith('habit:')
+          ? `<span class="flex items-center gap-1.5"><span class="year-cell inline-block" style="background: var(--accent); border-color: var(--accent);"></span> Completed</span>
+             <span class="flex items-center gap-1.5"><span class="year-cell inline-block" style="background: var(--rest-bg); border-color: var(--rest-text);"></span> Rest day</span>
+             <span class="flex items-center gap-1.5"><span class="year-cell inline-block"></span> Not logged</span>`
+          : `<span>Lighter = lower</span>
+             <span class="flex items-center gap-1">
+               <span class="year-cell inline-block" style="background: var(--accent); opacity: 0.25;"></span>
+               <span class="year-cell inline-block" style="background: var(--accent); opacity: 0.55;"></span>
+               <span class="year-cell inline-block" style="background: var(--accent); opacity: 0.85;"></span>
+               <span class="year-cell inline-block" style="background: var(--accent); opacity: 1;"></span>
+             </span>
+             <span>Darker = higher</span>`;
+      }
+
+      /* ==================== SETTINGS MODAL ==================== */
+      function renderSettingsHabits() {
+        const list = document.getElementById('settingsHabitList');
+        list.innerHTML = '';
+        state.habits.forEach(h => {
+          const row = document.createElement('div');
+          row.className = 'flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl subtle-box';
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-medium truncate">${escapeHtml(h.name)}</div>
+              <div class="text-[11px]" style="color: var(--text-muted);">${(h.timeOfDay || 'anytime')} · ${SCHEDULE_LABELS[h.schedule || 'daily']}</div>
+            </div>
+            <button data-remove-habit="${h.id}" class="p-1.5 opacity-60 hover:opacity-100 text-red-600" aria-label="Remove habit">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          `;
+          row.querySelector('[data-remove-habit]').addEventListener('click', () => {
+            state.habits = state.habits.filter(item => item.id !== h.id);
+            saveState(false);
+            renderSettingsHabits();
+            renderActiveView();
+          });
+          list.appendChild(row);
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function openSettings() {
+        applyTheme();
+        renderSettingsHabits();
+        document.getElementById('inputSyncUrl').value = (syncConfig && syncConfig.url) || '';
+        document.getElementById('inputSyncSecret').value = (syncConfig && syncConfig.secret) || '';
+        updateSyncUI(syncConfig && syncConfig.url ? 'Connected' : '');
+        const modal = document.getElementById('settingsModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeSettings() {
+        const modal = document.getElementById('settingsModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openConfirm(title, body, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmBody').textContent = body;
+        pendingConfirmAction = onConfirm;
+        const m = document.getElementById('confirmModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        pendingConfirmAction = null;
+        const m = document.getElementById('confirmModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // Compress uploaded photo so it fits comfortably in browser storage
+      function compressPhoto(file, callback) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ==================== PRIVACY LOCK ==================== */
+      function lockScreen() {
+        document.body.classList.add('privacy-locked');
+        const overlay = document.getElementById('privacyOverlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        const pinInput = document.getElementById('inputUnlockPin');
+        const hint = document.getElementById('privacyOverlayHint');
+        document.getElementById('pinErrorMsg').classList.add('hidden');
+        pinInput.value = '';
+        if (state.settings.pin) {
+          pinInput.classList.remove('hidden');
+          hint.textContent = 'Enter your 4-digit PIN to unlock.';
+          pinInput.focus();
+        } else {
+          pinInput.classList.add('hidden');
+          hint.textContent = 'Screen blurred for privacy. Tap below to return.';
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function unlockScreen() {
+        document.body.classList.remove('privacy-locked');
+        const overlay = document.getElementById('privacyOverlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+
+      /* ==================== EVENT LISTENERS ==================== */
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btnPrevMonth').addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        selectedDay = 1;
+        journalDay = 1;
+        renderActiveView();
+      });
+
+      document.getElementById('btnNextMonth').addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        selectedDay = 1;
+        journalDay = 1;
+        renderActiveView();
+      });
+
+      document.getElementById('btnPrevDay').addEventListener('click', () => {
+        if (selectedDay > 1) selectedDay--;
+        else {
+          viewMonth--;
+          if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+          selectedDay = daysInMonth(viewYear, viewMonth);
+        }
+        renderActiveView();
+      });
+
+      document.getElementById('btnNextDay').addEventListener('click', () => {
+        if (selectedDay < daysInMonth(viewYear, viewMonth)) selectedDay++;
+        else {
+          viewMonth++;
+          if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+          selectedDay = 1;
+        }
+        renderActiveView();
+      });
+
+      document.getElementById('btnJumpToday').addEventListener('click', () => {
+        viewYear = TODAY_YEAR;
+        viewMonth = TODAY_MONTH;
+        selectedDay = TODAY_DAY;
+        renderActiveView();
+      });
+
+      document.getElementById('btnOpenDayInJournal').addEventListener('click', () => {
+        journalDay = selectedDay;
+        journalSubMode = 'daily';
+        switchTab('journal');
+        if (!isPreviewMode) document.getElementById('inputJournalBody').focus();
+      });
+
+      const sleepSliderEl = document.getElementById('sleepSlider');
+      function commitSleepSlider() {
+        const d = getDayData(viewYear, viewMonth, selectedDay);
+        d.sleep = parseFloat(sleepSliderEl.value);
+        document.getElementById('sleepValueLabel').textContent = `${d.sleep} hrs`;
+        saveState(false);
+      }
+      sleepSliderEl.addEventListener('input', commitSleepSlider);
+      sleepSliderEl.addEventListener('click', () => {
+        const d = getDayData(viewYear, viewMonth, selectedDay);
+        if (d.sleep === null || d.sleep === undefined) commitSleepSlider();
+      });
+
+      // Journal navigation & sub-modes
+      document.getElementById('btnSubDailyPages').addEventListener('click', () => {
+        journalSubMode = 'daily';
+        renderJournalView();
+        if (window.lucide) lucide.createIcons();
+      });
+      document.getElementById('btnSubMonthlyReview').addEventListener('click', () => {
+        journalSubMode = 'review';
+        renderJournalView();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('btnOpenOnThisDay').addEventListener('click', () => {
+        if (!onThisDayTarget) return;
+        viewYear = onThisDayTarget.y;
+        viewMonth = onThisDayTarget.m;
+        journalDay = onThisDayTarget.d;
+        journalSubMode = 'daily';
+        renderActiveView();
+      });
+
+      document.getElementById('btnJournalToday').addEventListener('click', () => {
+        viewYear = TODAY_YEAR;
+        viewMonth = TODAY_MONTH;
+        journalDay = TODAY_DAY;
+        journalSubMode = 'daily';
+        renderActiveView();
+        if (!isPreviewMode) document.getElementById('inputJournalBody').focus();
+      });
+
+      document.getElementById('btnJournalPrevDay').addEventListener('click', () => {
+        if (journalDay > 1) journalDay--;
+        else {
+          viewMonth--;
+          if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+          journalDay = daysInMonth(viewYear, viewMonth);
+        }
+        renderActiveView();
+      });
+
+      document.getElementById('btnJournalNextDay').addEventListener('click', () => {
+        if (journalDay < daysInMonth(viewYear, viewMonth)) journalDay++;
+        else {
+          viewMonth++;
+          if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+          journalDay = 1;
+        }
+        renderActiveView();
+      });
+
+      document.getElementById('btnToggleShowAllDays').addEventListener('click', () => {
+        showAllJournalDays = !showAllJournalDays;
+        renderJournalSidebar(daysInMonth(viewYear, viewMonth));
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('btnTogglePreview').addEventListener('click', () => {
+        isPreviewMode = !isPreviewMode;
+        renderJournalEditor();
+      });
+
+      document.getElementById('btnToggleFocusMode').addEventListener('click', () => {
+        setFocusMode(!isFocusMode);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isFocusMode) setFocusMode(false);
+      });
+
+      // Formatting toolbar
+      document.querySelectorAll('[data-fmt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ta = document.getElementById('inputJournalBody');
+          const start = ta.selectionStart;
+          const end = ta.selectionEnd;
+          const sel = ta.value.slice(start, end);
+          const type = btn.dataset.fmt;
+          let replacement = sel;
+          if (type === 'bold') replacement = `**${sel || 'bold text'}**`;
+          else if (type === 'italic') replacement = `*${sel || 'italic text'}*`;
+          else if (type === 'heading') replacement = `\n## ${sel || 'Heading'}\n`;
+          else if (type === 'list') replacement = `\n- ${sel || 'Item'}`;
+          else if (type === 'quote') replacement = `\n> ${sel || 'Quote'}`;
+
+          ta.value = ta.value.slice(0, start) + replacement + ta.value.slice(end);
+          const d = getDayData(viewYear, viewMonth, journalDay);
+          d.journal = ta.value;
+          updateWordCount(d.journal);
+          saveState();
+          renderJournalSidebar(daysInMonth(viewYear, viewMonth));
+          ta.focus();
+        });
+      });
+
+      // Templates selector
+      document.getElementById('selectTemplate').addEventListener('change', (e) => {
+        const key = e.target.value;
+        if (!key || !TEMPLATES[key]) return;
+        const ta = document.getElementById('inputJournalBody');
+        ta.value = ta.value ? `${ta.value.trimEnd()}\n\n${TEMPLATES[key]}` : TEMPLATES[key];
+        const d = getDayData(viewYear, viewMonth, journalDay);
+        d.journal = ta.value;
+        updateWordCount(d.journal);
+        saveState();
+        renderJournalSidebar(daysInMonth(viewYear, viewMonth));
+        e.target.value = '';
+        ta.focus();
+      });
+
+      // Photo upload
+      document.getElementById('inputJournalPhoto').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const d = getDayData(viewYear, viewMonth, journalDay);
+        if (d.photos.length >= 3) {
+          showToast('Up to 3 photos per journal page');
+          e.target.value = '';
+          return;
+        }
+        compressPhoto(file, (dataUrl) => {
+          d.photos.push(dataUrl);
+          saveState();
+          renderJournalEditor();
+          renderJournalSidebar(daysInMonth(viewYear, viewMonth));
+          if (window.lucide) lucide.createIcons();
+          showToast('Photo added to page');
+        });
+        e.target.value = '';
+      });
+
+      document.getElementById('btnCloseLightbox').addEventListener('click', () => {
+        const lb = document.getElementById('photoLightbox');
+        lb.classList.add('hidden');
+        lb.classList.remove('flex');
+      });
+      document.getElementById('photoLightbox').addEventListener('click', (e) => {
+        if (e.target.id === 'photoLightbox') {
+          e.currentTarget.classList.add('hidden');
+          e.currentTarget.classList.remove('flex');
+        }
+      });
+
+      // Journal auto-save inputs
+      document.getElementById('inputJournalTitle').addEventListener('input', (e) => {
+        const d = getDayData(viewYear, viewMonth, journalDay);
+        d.title = e.target.value;
+        saveState();
+        renderJournalSidebar(daysInMonth(viewYear, viewMonth));
+      });
+
+      document.getElementById('inputJournalBody').addEventListener('input', (e) => {
+        const d = getDayData(viewYear, viewMonth, journalDay);
+        d.journal = e.target.value;
+        updateWordCount(d.journal);
+        saveState();
+        renderJournalSidebar(daysInMonth(viewYear, viewMonth));
+      });
+
+      document.getElementById('inputMonthReflection').addEventListener('input', (e) => {
+        state.monthReviews[monthKey(viewYear, viewMonth)] = e.target.value;
+        saveState(false);
+      });
+
+      // Prompt & Tags drawers
+      document.getElementById('btnTogglePromptDrawer').addEventListener('click', () => {
+        const el = document.getElementById('promptDrawer');
+        const isHidden = el.classList.contains('hidden');
+        el.classList.toggle('hidden', !isHidden);
+        el.classList.toggle('flex', isHidden);
+      });
+
+      document.getElementById('btnToggleTagsDrawer').addEventListener('click', () => {
+        const el = document.getElementById('tagsDrawer');
+        const isHidden = el.classList.contains('hidden');
+        el.classList.toggle('hidden', !isHidden);
+        el.classList.toggle('flex', isHidden);
+      });
+
+      document.getElementById('btnShufflePrompt').addEventListener('click', () => {
+        currentPromptIdx = (currentPromptIdx + 1) % PROMPTS.length;
+        document.getElementById('promptText').textContent = `"${PROMPTS[currentPromptIdx]}"`;
+      });
+
+      document.getElementById('btnInsertPrompt').addEventListener('click', () => {
+        const ta = document.getElementById('inputJournalBody');
+        const promptLine = `> ${PROMPTS[currentPromptIdx]}\n\n`;
+        ta.value = ta.value ? `${ta.value.trimEnd()}\n\n${promptLine}` : promptLine;
+        const d = getDayData(viewYear, viewMonth, journalDay);
+        d.journal = ta.value;
+        updateWordCount(d.journal);
+        saveState();
+        renderJournalSidebar(daysInMonth(viewYear, viewMonth));
+        ta.focus();
+      });
+
+      // Highlights forms
+      function handleAddHighlight(inputId) {
+        const input = document.getElementById(inputId);
+        const text = input.value.trim();
+        if (!text) return;
+        const mk = monthKey(viewYear, viewMonth);
+        if (!state.highlights[mk]) state.highlights[mk] = [];
+        state.highlights[mk].push(text);
+        input.value = '';
+        saveState(false);
+        renderActiveView();
+        showToast('Highlight added');
+      }
+      document.getElementById('formAddHighlightMonth').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleAddHighlight('inputHighlightMonth');
+      });
+      document.getElementById('formAddHighlightJournal').addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleAddHighlight('inputHighlightJournal');
+      });
+
+      document.getElementById('journalSearchInput').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderJournalSidebar(daysInMonth(viewYear, viewMonth));
+      });
+
+      // Book-style PDF Print
+      document.getElementById('btnPrintBook').addEventListener('click', () => {
+        const totalDays = daysInMonth(viewYear, viewMonth);
+        const mk = monthKey(viewYear, viewMonth);
+        const hls = state.highlights[mk] || [];
+        const review = state.monthReviews[mk] || '';
+
+        let html = `
+          <div style="text-align:center; margin-bottom: 36px; padding-bottom: 20px; border-bottom: 2px solid #2A2723;">
+            <h1 style="font-size: 28px; margin-top: 6px;">${MONTH_NAMES[viewMonth]} ${viewYear}</h1>
+          </div>
+        `;
+        if (hls.length) {
+          html += `<div style="margin-bottom: 28px;"><h2 style="font-size: 16px; margin-bottom: 8px;">Monthly Highlights</h2><ul style="padding-left: 18px; line-height: 1.7;">${hls.map(h => `<li>${escapeHtml(h)}</li>`).join('')}</ul></div>`;
+        }
+        if (review.trim()) {
+          html += `<div style="margin-bottom: 28px;"><h2 style="font-size: 16px; margin-bottom: 8px;">Monthly Reflection</h2><div class="prose-preview">${renderSimpleMarkdown(review)}</div></div>`;
+        }
+        for (let d = 1; d <= totalDays; d++) {
+          const obj = peekDayData(viewYear, viewMonth, d);
+          if (!obj) continue;
+          const hasAny = (obj.title && obj.title.trim()) || (obj.journal && obj.journal.trim()) || (obj.photos && obj.photos.length);
+          if (!hasAny) continue;
+          const dt = new Date(viewYear, viewMonth, d);
+          html += `
+            <div class="print-entry">
+              <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #6E675F;">${WEEKDAYS[dt.getDay()]}, ${MONTH_NAMES[viewMonth]} ${d}, ${viewYear}</p>
+              ${obj.title ? `<h2 style="font-size: 19px; margin: 4px 0 10px;">${escapeHtml(obj.title)}</h2>` : ''}
+              <div class="prose-preview">${renderSimpleMarkdown(obj.journal || '')}</div>
+              ${(obj.photos && obj.photos.length) ? `<div>${obj.photos.map(src => `<img src="${src}" class="print-photo" />`).join('')}</div>` : ''}
+            </div>
+          `;
+        }
+        document.getElementById('printBookArea').innerHTML = html;
+        window.print();
+      });
+
+      // Export Markdown
+      document.getElementById('btnExportMarkdown').addEventListener('click', () => {
+        const totalDays = daysInMonth(viewYear, viewMonth);
+        const mk = monthKey(viewYear, viewMonth);
+        let md = `# ${MONTH_NAMES[viewMonth]} ${viewYear}\n\n`;
+        const hls = state.highlights[mk] || [];
+        if (hls.length) md += `## Monthly Highlights\n` + hls.map(h => `- ${h}`).join('\n') + '\n\n';
+        if (state.monthReviews[mk]) md += `## Monthly Reflection\n${state.monthReviews[mk]}\n\n`;
+        md += `## Entries\n\n`;
+        for (let d = 1; d <= totalDays; d++) {
+          const obj = peekDayData(viewYear, viewMonth, d);
+          if (!obj) continue;
+          const hasAny = (obj.title && obj.title.trim()) || (obj.journal && obj.journal.trim());
+          if (!hasAny) continue;
+          md += `### ${MONTH_NAMES[viewMonth]} ${d}, ${viewYear}${obj.title ? ` — ${obj.title}` : ''}\n\n`;
+          if (obj.journal) md += `${obj.journal}\n\n`;
+        }
+        downloadFile(`journal-${mk}.md`, md, 'text/markdown;charset=utf-8');
+        showToast('Exported Markdown journal');
+      });
+
+      // Export & Import JSON
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        downloadFile(`backup-${monthKey(viewYear, viewMonth)}.json`, JSON.stringify(state, null, 2), 'application/json');
+        showToast('Backup JSON downloaded');
+      });
+
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || !Array.isArray(parsed.habits)) throw new Error('Invalid format');
+            if (!parsed.monthReviews) parsed.monthReviews = {};
+            if (parsed.days) {
+              Object.values(parsed.days).forEach(d => {
+                if (d && !d.title && d.memory) d.title = d.memory;
+                if (d && !d.photos) d.photos = [];
+              });
+            }
+            state = parsed;
+            saveState(false);
+            applyTheme();
+            renderBanner();
+            renderActiveView();
+            showToast('Backup imported');
+          } catch (err) {
+            showToast('Could not read backup file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Insights subview switches
+      document.getElementById('btnInsightsMonthly').addEventListener('click', () => {
+        insightsSubMode = 'monthly';
+        renderInsightsView();
+      });
+      document.getElementById('btnInsightsYearly').addEventListener('click', () => {
+        insightsSubMode = 'yearly';
+        renderInsightsView();
+      });
+      document.getElementById('selectYearlyMetric').addEventListener('change', () => {
+        renderYearlyInsights();
+      });
+      document.getElementById('btnPrevYear').addEventListener('click', () => {
+        viewYear--;
+        renderActiveView();
+      });
+      document.getElementById('btnNextYear').addEventListener('click', () => {
+        viewYear++;
+        renderActiveView();
+      });
+
+      // Privacy Lock controls
+      document.getElementById('btnPrivacyLock').addEventListener('click', lockScreen);
+      document.getElementById('formUnlockPin').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!state.settings.pin) {
+          unlockScreen();
+          return;
+        }
+        const entered = document.getElementById('inputUnlockPin').value.trim();
+        if (entered === state.settings.pin) {
+          unlockScreen();
+        } else {
+          document.getElementById('pinErrorMsg').classList.remove('hidden');
+          document.getElementById('inputUnlockPin').value = '';
+        }
+      });
+
+      // Settings controls
+      document.getElementById('btnOpenSettings').addEventListener('click', openSettings);
+      document.getElementById('btnQuickAddHabit').addEventListener('click', openSettings);
+      document.getElementById('btnCloseSettings').addEventListener('click', closeSettings);
+      document.getElementById('settingsModal').addEventListener('click', (e) => {
+        if (e.target.id === 'settingsModal') closeSettings();
+      });
+
+      document.querySelectorAll('[data-set-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.settings.theme = btn.dataset.setTheme;
+          saveState(false);
+          applyTheme();
+          if (activeTab === 'insights') renderInsightsView();
+        });
+      });
+
+      document.querySelectorAll('[data-set-palette]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.settings.palette = btn.dataset.setPalette;
+          saveState(false);
+          applyTheme();
+          if (activeTab === 'insights') renderInsightsView();
+        });
+      });
+
+      document.getElementById('toggleShowPrayer').addEventListener('change', (e) => {
+        state.settings.showPrayer = e.target.checked;
+        saveState(false);
+        applyTheme();
+      });
+
+      document.getElementById('formAddHabit').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('inputNewHabitName');
+        const name = input.value.trim();
+        if (!name) return;
+        const timeOfDay = document.getElementById('selectNewHabitTime').value;
+        const schedule = document.getElementById('selectNewHabitSchedule').value;
+        state.habits.push({ id: 'h_' + Date.now(), name, timeOfDay, schedule });
+        input.value = '';
+        saveState(false);
+        renderSettingsHabits();
+        renderActiveView();
+        showToast('Habit added');
+      });
+
+      document.getElementById('formSetPin').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('inputNewPin').value.trim();
+        if (!/^\d{4}$/.test(val)) {
+          showToast('Enter exactly 4 digits');
+          return;
+        }
+        state.settings.pin = val;
+        document.getElementById('inputNewPin').value = '';
+        saveState(false);
+        applyTheme();
+        showToast('Privacy PIN saved');
+      });
+
+      document.getElementById('btnClearPin').addEventListener('click', () => {
+        state.settings.pin = '';
+        saveState(false);
+        applyTheme();
+        showToast('PIN removed (blur lock still available)');
+      });
+
+      function clearLoggedData() {
+        state.isSample = false;
+        state.bannerDismissed = true;
+        state.days = {};
+        state.highlights = {};
+        state.monthReviews = {};
+        saveState(false);
+        renderBanner();
+        renderActiveView();
+        showToast('Started fresh');
+      }
+
+      document.getElementById('btnStartFresh').addEventListener('click', () => {
+        openConfirm('Start Fresh?', 'This removes the sample entries while keeping your habit list so you can begin logging your own days.', clearLoggedData);
+      });
+      document.getElementById('btnDismissBanner').addEventListener('click', () => {
+        state.bannerDismissed = true;
+        saveState(false);
+        renderBanner();
+      });
+      document.getElementById('btnClearAllData').addEventListener('click', () => {
+        closeSettings();
+        openConfirm('Clear All Logged Data?', 'This clears all daily habit checks, sleep, mood, highlights, and journal entries.', clearLoggedData);
+      });
+
+      document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        const fn = pendingConfirmAction;
+        closeConfirm();
+        if (fn) fn();
+      });
+
+      // Cloud Sync controls
+      document.getElementById('btnSyncNow').addEventListener('click', () => {
+        pullStateFromCloud(false);
+      });
+
+      document.getElementById('btnSaveSyncAndPull').addEventListener('click', () => {
+        const url = document.getElementById('inputSyncUrl').value.trim();
+        const secret = document.getElementById('inputSyncSecret').value.trim();
+        if (!url || !url.startsWith('https://')) {
+          showToast('Paste a valid https:// Apps Script URL');
+          return;
+        }
+        syncConfig = { url, secret };
+        saveSyncConfig(syncConfig);
+        pullStateFromCloud(false);
+      });
+
+      document.getElementById('btnPushToSheet').addEventListener('click', () => {
+        const url = document.getElementById('inputSyncUrl').value.trim();
+        const secret = document.getElementById('inputSyncSecret').value.trim();
+        if (!url || !url.startsWith('https://')) {
+          showToast('Paste your Apps Script URL first');
+          return;
+        }
+        syncConfig = { url, secret };
+        saveSyncConfig(syncConfig);
+        pushStateToCloud(false);
+      });
+
+      document.getElementById('btnDisconnectSync').addEventListener('click', () => {
+        syncConfig = { url: '', secret: '' };
+        saveSyncConfig(syncConfig);
+        document.getElementById('inputSyncUrl').value = '';
+        document.getElementById('inputSyncSecret').value = '';
+        updateSyncUI('', '');
+        showToast('Disconnected from Google Sheets');
+      });
+
+      document.getElementById('btnCopyAppsScript').addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(APPS_SCRIPT_CODE).then(() => {
+            showToast('Apps Script copied to clipboard');
+          }).catch(() => fallbackCopy(APPS_SCRIPT_CODE));
+        } else {
+          fallbackCopy(APPS_SCRIPT_CODE);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('Apps Script copied to clipboard'); }
+        catch (e) { showToast('Could not copy automatically'); }
+        ta.remove();
+      }
+
+      // Init
+      applyTheme();
+      renderBanner();
+      renderActiveView();
+      updateSyncUI(syncConfig && syncConfig.url ? 'Synced' : '');
+      if (syncConfig && syncConfig.url) {
+        pullStateFromCloud(true);
+      }
+    })();
+  </script>
+</body>
+</html>
